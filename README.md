@@ -28,11 +28,12 @@ Employees often paste internal emails and documents into public AI websites, whe
 
 | Module · 模块 | Description · 说明 | Status · 状态 |
 |---|---|---|
-| **AI Assistant**<br>AI 办公助手 | Answers questions on leave, working hours, expenses, products, etc. from the handbook, policies and brochures, with source citations.<br>依据员工手册、规章制度和产品手册回答请假、作息、报销、产品等问题，并注明出处。 | Available · 已完成 |
-| **Email Assistant**<br>邮件翻译 | EN⇄ZH translation, write English emails from Chinese notes, polish, summarize.<br>中英互译、中文要点写英文邮件、润色、摘要。 | Available · 已完成 |
-| **Knowledge Base**<br>资料库 | Admin console for documents, company info, glossary and writing rules.<br>管理参考文档、公司信息、术语表和翻译要求。 | Available · 已完成 |
-| **Better Retrieval**<br>检索增强 | Document categories, optional local embeddings, cross-language search.<br>资料分类、可选本地向量检索、跨语言搜索。 | v0.4 |
-| **Company News**<br>公司动态 | Dated announcements and approved FAQ answers.<br>带有效期的公司通知和标准问答。 | v0.5 |
+| **AI Assistant**<br>AI 办公助手 | Answers questions on leave, working hours, expenses, products, etc. from company documents. Sources and original files are shown only for documents the admin allows. Employees rate answers with thumbs up / down.<br>依据员工手册、规章制度和产品手册回答问题。管理员可按文档决定是否显示来源和原文件。员工可对回答点赞或点踩。 | Available · 已完成 |
+| **Email Assistant**<br>邮件助手 | Two tabs: auto-translate (with an optional key-points summary), and email generation: write a new email from a prompt or reply to a customer email, with optional sender and customer details.<br>两个标签：自动翻译（可只看要点），邮件生成（按提示写新邮件或回复客户来信，可选填发件人和客户信息）。 | Available · 已完成 |
+| **Spec Extractor**<br>规格书要点 | Upload a customer specification (PDF / Word, Chinese or English) and get a table of requirements, exportable to Excel.<br>上传客户规格书（PDF / Word，中英文均可），生成可导出 Excel 的要求清单。 | Available · 已完成 |
+| **Knowledge Base**<br>资料库 | Admin console for documents, company info, glossary, email rules, skills, answer feedback and unanswered questions.<br>管理参考文档、公司信息、术语表、邮件要求、Skill，查看回答反馈和未答问题。 | Available · 已完成 |
+| **Better Retrieval**<br>检索增强 | Document categories, optional local embeddings, cross-language search.<br>资料分类、可选本地向量检索、跨语言搜索。 | v0.5 |
+| **Company News**<br>公司动态 | Dated announcements and approved FAQ answers.<br>带有效期的公司通知和标准问答。 | v0.6 |
 | **Accounts**<br>账号权限 | Optional login (local / LDAP) and department permissions.<br>可选登录（本地 / LDAP）和部门权限。 | Later · 远期 |
 
 ## How it works · 工作原理
@@ -54,9 +55,9 @@ flowchart LR
     end
 ```
 
-Instead of fine-tuning, each request is enriched with relevant passages from company documents (retrieval-augmented generation), plus enforced glossary terms for translation. Upload a new file and it takes effect immediately.
+Instead of fine-tuning, each request is enriched with relevant passages from company documents (retrieval-augmented generation), plus enforced glossary terms for translation. Admins can add **skills**: when a question contains a trigger word, the assistant replies with a fixed template or follows the admin's guidance. Upload a new file and it takes effect immediately.
 
-本项目不微调模型，而是在每次请求时附上公司资料中的相关段落（检索增强生成），翻译时还会强制使用术语表。上传新文件后立即生效。
+本项目不微调模型，而是在每次请求时附上公司资料中的相关段落（检索增强生成），翻译时还会强制使用术语表。管理员可添加 **Skill**：问题中出现触发词时，直接用预设模板回复，或按管理员的说明引导 AI 回答。上传新文件后立即生效。
 
 ## Quick start · 快速开始
 
@@ -84,6 +85,7 @@ Main settings in `config.json` (can be overridden by environment variables) · �
 | `model` | `qwen3:4b-instruct` | Model name · 模型名称 |
 | `listen_port` | `8080` | Web port · 网页端口 |
 | `admin_password` | `change-me` | Must be changed to enable admin · 修改后才能使用管理后台 |
+| `record_questions` | `true` | Save question text for feedback and unanswered questions · 保存反馈和未答问题的提问原文 |
 
 See `config.json` for retrieval and context settings · 检索与上下文等其他配置见 `config.json`。
 
@@ -92,15 +94,16 @@ See `config.json` for retrieval and context settings · 检索与上下文等其
 - [x] v0.1 Email translation · 邮件翻译
 - [x] v0.2 Knowledge base · 资料库
 - [x] v0.3 Toolbox home + AI assistant · 工具箱首页 + AI 助手
-- [ ] v0.4 Better retrieval · 检索增强
-- [ ] v0.5 Company news & FAQ · 公司动态与标准问答
-- [ ] v0.6 Docker, accounts & permissions · Docker、账号与权限
+- [x] v0.4 Feedback, skills, spec extractor, email assistant · 回答反馈、Skill、规格书要点、邮件助手
+- [ ] v0.5 Better retrieval · 检索增强
+- [ ] v0.6 Company news & FAQ · 公司动态与标准问答
+- [ ] v0.7 Docker, accounts & permissions · Docker、账号与权限
 
 ## Security · 安全
 
-Deploy on the intranet only. Chat and email content is never logged. Uploaded files are stored in `data/`; restrict access and back it up. AI answers may be wrong; verify important details.
+Deploy on the intranet only. The server log never contains chat or email content, and files sent to the spec extractor are not stored. To help admins improve the knowledge base, rated answers and unanswered questions are saved with the question text in `data/`; set `record_questions` to `false` to turn this off, or clear the records in the admin console. Uploaded documents, including original files, are stored in `data/`; restrict access and back it up. Employees can open original files only for documents whose sources are shown. AI answers may be wrong; verify important details.
 
-仅在内网部署。日志不记录对话和邮件内容。上传的资料保存在 `data/` 目录，请控制权限并定期备份。AI 回答可能有误，重要信息请人工核对。
+仅在内网部署。运行日志不记录对话和邮件内容，规格书要点上传的文件不会保存。为便于管理员补充资料，员工评价过的回答和未答出的问题会连同提问原文保存在 `data/`，可将 `record_questions` 设为 `false` 关闭，也可在后台随时清空。上传的资料（含原文件）保存在 `data/` 目录，请控制权限并定期备份。只有设置为显示来源的文档，员工才能打开原文件。AI 回答可能有误，重要信息请人工核对。
 
 ## License · 许可证
 

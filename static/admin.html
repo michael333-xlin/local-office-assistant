@@ -85,7 +85,7 @@
   @media (max-width: 640px) {
     .topbar-inner { padding: 8px 16px; gap: 8px 12px; }
     .topbar-inner > .seg { order: 3; width: 100%; justify-content: space-between; }
-    .topbar-inner > .seg a { flex: 1; text-align: center; padding: 6px 8px; }
+    .topbar-inner > .seg a { flex: 1; text-align: center; padding: 6px 4px; font-size: 13px; }
     .pill { order: 2; } .pill #pillText { display: none; }
   }
 
@@ -98,12 +98,12 @@
   .msg.err { color: var(--err); } .msg.ok { color: var(--ok); }
   .logout { margin-left: auto; }
 
-  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
   .stat { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: var(--r-lg); }
   .stat .ic { width: 42px; height: 42px; border-radius: 13px; background: var(--g); display: grid; place-items: center; box-shadow: 0 6px 14px var(--sh); flex: none; }
   .stat .n { font-size: 24px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .stat .l { font-size: 12.5px; color: var(--muted); }
-  @media (max-width: 700px) { .stats { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .stats { grid-template-columns: 1fr 1fr; gap: 12px; } }
 
   .card { border-radius: var(--r-xl); overflow: hidden; }
   .tabs { margin: 14px 16px 0; display: inline-flex; flex-wrap: wrap; }
@@ -128,7 +128,23 @@
   .drop b { display: block; color: var(--text); font-weight: 600; }
   .drop small { color: var(--faint); }
   .uplog { font-size: 13px; margin-bottom: 12px; }
-  .uplog div { padding: 3px 0; animation: fade .35s var(--ease) both; }
+  .opt { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; margin: -2px 0 14px; cursor: pointer; user-select: none; }
+  .opt span { font-size: 12.5px; color: var(--faint); }
+  .up { padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.6); border: 1px solid var(--hair); margin-bottom: 8px; animation: fade .35s var(--ease) both; }
+  .up-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+  .up-name { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .up-pct { font-size: 13px; font-weight: 650; color: var(--blue); font-variant-numeric: tabular-nums; flex: none; }
+  .bar { position: relative; height: 8px; border-radius: 8px; background: rgba(118,118,128,.14); overflow: hidden; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 8px; background: var(--g-blue); transition: width .3s var(--ease), background .4s; }
+  .up-st { font-size: 12.5px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .up.wait .up-pct { color: var(--faint); }
+  .up.parsing .up-pct { color: var(--indigo); }
+  .up.parsing .bar i { width: 100% !important; background: linear-gradient(90deg, rgba(94,92,230,.25) 0%, #5e5ce6 30%, #3ea0ff 50%, rgba(94,92,230,.25) 80%); background-size: 200% 100%; animation: flow 1.3s linear infinite; }
+  @keyframes flow { from { background-position: 200% 0; } to { background-position: 0 0; } }
+  .up.done .up-pct { color: var(--ok); }
+  .up.done .bar i { width: 100% !important; background: var(--g-mint); }
+  .up.fail .up-pct, .up.fail .up-st { color: var(--err); }
+  .up.fail .bar i { width: 100% !important; background: linear-gradient(90deg, #ff8a8a, #e5383b); }
   .toggle { appearance: none; -webkit-appearance: none; width: 38px; height: 23px; border-radius: 12px; background: rgba(120,120,128,.24); position: relative; cursor: pointer; margin: 0; vertical-align: middle; transition: background .3s var(--ease); }
   .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 19px; height: 19px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.18); transition: transform .35s var(--ease); }
   .toggle:checked { background: var(--green); }
@@ -140,13 +156,43 @@
   .refcard { border-radius: 14px; background: rgba(255,255,255,.6); border: 1px solid var(--hair); padding: 10px 14px; margin-top: 8px; font-size: 13px; animation: fade .4s var(--ease) both; }
   .refcard .h { color: var(--blue); font-weight: 600; margin-bottom: 4px; }
   .refcard pre { white-space: pre-wrap; font: inherit; color: var(--muted); margin: 0; }
+  select.field { width: auto; min-width: 130px; cursor: pointer; }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,.5); border: 1px solid var(--hair); margin-bottom: 14px; }
+  .form .full { grid-column: 1 / -1; }
+  .form label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+  .form textarea.field { min-height: 130px; }
+  .form .pair { display: flex; gap: 10px; flex-wrap: wrap; }
+  .form .pair > div { flex: 1; min-width: 130px; }
+  .form .pair select.field { width: 100%; }
+  @media (max-width: 640px) { .form { grid-template-columns: 1fr; } }
+  .tagx { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 8px; background: var(--fill); color: var(--muted); white-space: nowrap; }
+  .tagx.tpl { background: rgba(191,90,242,.12); color: #8a3bb8; }
+  .tagx.gd { background: rgba(10,132,255,.11); color: #0a64c2; }
+  .tagx.mail { background: rgba(0,199,190,.12); color: #0a7f78; }
+  .trig { display: flex; flex-wrap: wrap; gap: 4px; }
+  .trig span { font-size: 12px; padding: 1px 8px; border-radius: 8px; background: var(--fill-2); color: var(--muted); }
+  .fbrow { padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.6); border: 1px solid var(--hair); margin-bottom: 8px; animation: fade .35s var(--ease) both; }
+  .fbrow .top { display: flex; align-items: center; gap: 10px; }
+  .fbrow .q { flex: 1; min-width: 0; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+  .fbrow .t { font-size: 12px; color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .fbrow details { margin-top: 6px; font-size: 13px; }
+  .fbrow summary { cursor: pointer; color: var(--blue); font-size: 12.5px; }
+  .fbrow pre { white-space: pre-wrap; font: inherit; color: var(--muted); background: rgba(118,118,128,.07); border-radius: 12px; padding: 10px 12px; margin: 6px 0 0; max-height: 260px; overflow: auto; }
+  .fbrow .src { font-size: 12px; color: var(--faint); margin-top: 4px; }
+  .rt { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+  .rt.r-up { background: rgba(48,209,88,.14); color: var(--ok); }
+  .rt.r-down { background: rgba(255,55,95,.12); color: var(--pink); }
+  .cnt { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 7px; border-radius: 11px; background: rgba(255,159,10,.15); color: #a05a00; font-size: 12.5px; font-weight: 650; }
+  .ftabs { padding: 2px; border-radius: 10px; }
+  .ftabs button { padding: 4px 12px; font-size: 13px; border-radius: 8px; }
+  .nofile { font-size: 11.5px; color: var(--faint); margin-left: 6px; }
   h4 { margin: 18px 0 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
   #previewBox h4 { margin-top: 18px; }
 </style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<header class="topbar"><div class="topbar-inner"><a class="brand" href="./"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span>内网办公助手</a><nav class="seg"><a href="./">首页</a><a href="chat">AI 助手</a><a href="translate">邮件翻译</a><a href="admin" class="active">资料库</a></nav><button class="btn sm logout" id="logoutBtn" hidden>退出</button></div></header>
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="./"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span>内网办公助手</a><nav class="seg"><a href="./">首页</a><a href="chat">AI 助手</a><a href="translate">邮件助手</a><a href="spec">规格书</a><a href="admin" class="active">资料库</a></nav><button class="btn sm logout" id="logoutBtn" hidden>退出</button></div></header>
 <main>
   <div class="login glass rise" id="loginBox">
     <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/></svg></div>
@@ -159,8 +205,9 @@
   <div id="app" hidden>
     <div class="stats">
       <div class="stat glass rise" style="--g:var(--g-blue);--sh:rgba(62,110,255,.3)"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><div><div class="n" id="sDocs">0</div><div class="l">参考文档</div></div></div>
-      <div class="stat glass rise" style="--d:.05s;--g:var(--g-sun);--sh:rgba(255,94,122,.3)"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 10h.01M15 10h.01"/></svg></div><div><div class="n" id="sInfo">未设置</div><div class="l">公司信息</div></div></div>
-      <div class="stat glass rise" style="--d:.1s;--g:var(--g-mint);--sh:rgba(48,179,90,.3)"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg></div><div><div class="n" id="sTerms">0</div><div class="l">术语</div></div></div>
+      <div class="stat glass rise" style="--d:.05s;--g:var(--g-mint);--sh:rgba(48,179,90,.3)"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3z"/><path d="M7 10l4-8a3 3 0 0 1 3 3v4h5.6a2 2 0 0 1 2 2.3l-1.4 8.4A2 2 0 0 1 18.2 21H7"/></svg></div><div><div class="n" id="sRate">-</div><div class="l" id="sRateL">回答好评率</div></div></div>
+      <div class="stat glass rise" style="--d:.1s;--g:var(--g-sun);--sh:rgba(255,94,122,.3)"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></div><div><div class="n" id="sUn">0</div><div class="l">未答问题</div></div></div>
+      <div class="stat glass rise" style="--d:.15s;--g:var(--g-violet);--sh:rgba(123,97,255,.3)"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg></div><div><div class="n" id="sTerms">0</div><div class="l">术语</div></div></div>
     </div>
 
     <div class="card glass rise" style="--d:.14s">
@@ -168,16 +215,20 @@
         <button data-tab="docs" class="active">参考文档</button>
         <button data-tab="info">公司信息</button>
         <button data-tab="glossary">术语表</button>
-        <button data-tab="inst">翻译要求</button>
+        <button data-tab="inst">邮件要求</button>
+        <button data-tab="skills">Skill</button>
+        <button data-tab="feedback">回答反馈</button>
+        <button data-tab="unanswered">未答问题</button>
         <button data-tab="test">检索测试</button>
       </div>
 
       <div class="tab" id="tab-docs">
         <div class="drop" id="drop"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 20h16"/></svg></div><b>点击或拖入文件</b><small>docx · xlsx · pdf · txt · md · csv</small></div>
+        <label class="opt"><input type="checkbox" class="toggle" id="showSrc" checked>向员工显示来源<span>开启：员工可看到出处并打开原文件。关闭：仍用于回答，但不显示文件名和原文</span></label>
         <input type="file" id="docFiles" multiple accept=".docx,.xlsx,.pdf,.txt,.md,.csv" hidden>
         <div class="uplog" id="upLog"></div>
         <div class="table-wrap"><table>
-          <thead><tr><th>文件名</th><th style="width:100px">字数</th><th style="width:150px">上传时间</th><th style="width:70px">启用</th><th style="width:150px"></th></tr></thead>
+          <thead><tr><th>文件名</th><th style="width:100px">字数</th><th style="width:150px">上传时间</th><th style="width:70px">启用</th><th style="width:90px" title="开启后员工可看到出处并打开原文件；关闭后 AI 仍会用它回答">显示来源</th><th style="width:150px"></th></tr></thead>
           <tbody id="dBody"></tbody>
         </table></div>
         <div id="previewBox" hidden><h4 id="previewTitle"></h4><pre class="preview" id="previewText"></pre></div>
@@ -213,13 +264,50 @@
       </div>
 
       <div class="tab" id="tab-inst" hidden>
-        <p class="help">对所有翻译生效，例如公司英文名、语气、日期格式。</p>
+        <p class="help">对邮件助手的所有功能生效，例如公司英文名、语气、日期格式。</p>
         <textarea class="field" id="instText" placeholder="每行一条要求"></textarea>
         <div class="row" style="margin-top:12px"><button class="btn primary" id="instSave">保存</button><span class="msg" id="instMsg" style="margin:0"></span></div>
       </div>
 
+      <div class="tab" id="tab-skills" hidden>
+        <p class="help">问题或邮件中出现触发词时生效。固定模板：AI 助手直接用模板回复；邮件生成时按模板撰写。引导说明：告诉 AI 这类问题怎么答。</p>
+        <div class="form" id="skForm">
+          <div><label>名称</label><input class="field" id="skName" placeholder="例如：年假查询"></div>
+          <div class="pair">
+            <div><label>用于</label><select class="field" id="skScope"><option value="chat">AI 助手</option><option value="mail">邮件生成</option></select></div>
+            <div><label>方式</label><select class="field" id="skKind"><option value="template">固定模板</option><option value="guide">引导说明</option></select></div>
+          </div>
+          <div class="full"><label>触发词（用逗号或换行分隔，出现任意一个即生效）</label><input class="field" id="skTrig" placeholder="例如：年假, 带薪假, annual leave"></div>
+          <div class="full"><label id="skContentL">模板内容</label><textarea class="field" id="skContent"></textarea></div>
+          <div class="full row" style="margin:0"><button class="btn primary" id="skSave">保存</button><button class="btn" id="skCancel" hidden>取消编辑</button><span class="msg" id="skMsg" style="margin:0"></span></div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th style="width:18%">名称</th><th style="width:150px">类型</th><th>触发词</th><th style="width:60px">命中</th><th style="width:60px">启用</th><th style="width:140px"></th></tr></thead>
+          <tbody id="skBody"></tbody>
+        </table></div>
+      </div>
+
+      <div class="tab" id="tab-feedback" hidden>
+        <p class="help" id="fbHelp">员工对 AI 助手回答的评价。没帮助的回答可据此补充资料或添加 Skill。</p>
+        <div class="row">
+          <div class="seg ftabs" id="fbFilter"><button data-f="0" class="active">全部</button><button data-f="-1">没帮助</button><button data-f="1">有帮助</button></div>
+          <span class="intro" id="fbCount"></span><span class="grow"></span>
+          <button class="btn danger" id="fbClear">清空</button>
+        </div>
+        <div id="fbList"></div>
+      </div>
+
+      <div class="tab" id="tab-unanswered" hidden>
+        <p class="help" id="unHelp">AI 助手在资料中找不到答案的问题。补充资料或添加 Skill 后，可标记为已处理。</p>
+        <div class="row"><span class="intro" id="unCount"></span><span class="grow"></span><button class="btn danger" id="unClear">清空</button></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>问题</th><th style="width:70px">次数</th><th style="width:150px">最近一次</th><th style="width:170px"></th></tr></thead>
+          <tbody id="unBody"></tbody>
+        </table></div>
+      </div>
+
       <div class="tab" id="tab-test" hidden>
-        <p class="help">查看一段文字会匹配到哪些术语和资料（不调用 AI）。</p>
+        <p class="help">查看一段文字会匹配到哪些术语、Skill 和资料（不调用 AI）。</p>
         <textarea class="field" id="testText" placeholder="粘贴测试内容" style="min-height:130px"></textarea>
         <div class="row" style="margin-top:12px"><button class="btn primary" id="testBtn">检查</button></div>
         <div id="testOut"></div>
@@ -270,17 +358,27 @@
   $("logoutBtn").onclick = logout;
 
   // ---------- 标签页 ----------
+  function switchTab(name) {
+    document.querySelectorAll("#tabs button").forEach(function (x) { x.classList.toggle("active", x.dataset.tab === name); });
+    document.querySelectorAll(".tab").forEach(function (t) { t.hidden = t.id !== "tab-" + name; });
+    if (name === "feedback") loadFeedback();
+    if (name === "unanswered") loadUnanswered();
+  }
   Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (b) {
-    b.onclick = function () {
-      document.querySelectorAll("#tabs button").forEach(function (x) { x.classList.toggle("active", x === b); });
-      document.querySelectorAll(".tab").forEach(function (t) { t.hidden = t.id !== "tab-" + b.dataset.tab; });
-    };
+    b.onclick = function () { switchTab(b.dataset.tab); };
   });
 
-  function loadAll() { loadGlossary(); loadDocs(); loadInst(); }
+  function loadAll() { loadGlossary(); loadDocs(); loadInst(); loadSkills(); }
+  var recStats = null;
   function setStats() {
     $("sTerms").textContent = glossary.length;
     $("sDocs").textContent = docs.filter(function (d) { return d.enabled !== false; }).length;
+    if (recStats) {
+      var total = recStats.up + recStats.down;
+      $("sRate").textContent = total ? Math.round(recStats.up / total * 100) + "%" : "-";
+      $("sRateL").textContent = total ? "好评率 · " + recStats.up + " 有帮助 / " + recStats.down + " 没帮助" : "回答好评率 · 暂无评价";
+      $("sUn").textContent = recStats.unanswered;
+    }
   }
 
   // ---------- 术语表 ----------
@@ -338,13 +436,15 @@
   };
 
   // ---------- 参考文档 ----------
-  function loadDocs() { api("api/admin/docs").then(function (j) { docs = j.items; renderDocs(); setStats(); }); }
+  function loadDocs() { api("api/admin/docs").then(function (j) { docs = j.items; recStats = j.records; maxUploadMb = j.max_upload_mb || 0; renderDocs(); setStats(); }); }
   function renderDocs() {
     $("dBody").innerHTML = docs.length ? docs.map(function (d, i) {
-      return "<tr><td>" + esc(d.name) + "</td><td>" + d.chars.toLocaleString() + "</td><td>" + esc(d.uploaded) +
+      var nofile = d.has_file ? "" : '<span class="nofile" title="早期上传的文档没有保存原文件，员工打开时看到的是提取的文字。重新上传即可保存原文件">仅文字</span>';
+      return "<tr><td>" + esc(d.name) + nofile + "</td><td>" + d.chars.toLocaleString() + "</td><td>" + esc(d.uploaded) +
         '</td><td><input type="checkbox" class="toggle" data-tg="' + i + '"' + (d.enabled !== false ? " checked" : "") + ">" +
+        '</td><td><input type="checkbox" class="toggle" data-sh="' + i + '"' + (d.show_source !== false ? " checked" : "") + ' title="在 AI 助手回答中显示为参考来源">' +
         '</td><td class="act"><button class="btn sm" data-pv="' + i + '">预览</button> <button class="btn sm danger" data-rm="' + i + '">删除</button></td></tr>';
-    }).join("") : '<tr><td colspan="5" class="empty">还没有参考文档</td></tr>';
+    }).join("") : '<tr><td colspan="6" class="empty">还没有参考文档</td></tr>';
   }
   $("dBody").onclick = function (ev) {
     var t = ev.target, d;
@@ -359,24 +459,73 @@
       d = docs[+t.dataset.rm];
       if (!confirm("删除文档“" + d.name + "”？")) return;
       api("api/admin/docs/delete", { json: { id: d.id } }).then(function () { $("previewBox").hidden = true; loadDocs(); });
+    } else if (t.dataset.sh !== undefined) {
+      d = docs[+t.dataset.sh];
+      api("api/admin/docs/show", { json: { id: d.id, show: t.checked } }).then(loadDocs);
     } else if (t.dataset.tg !== undefined) {
       d = docs[+t.dataset.tg];
       api("api/admin/docs/toggle", { json: { id: d.id, enabled: t.checked } }).then(loadDocs);
     }
   };
+  var maxUploadMb = 0;
+  function fmtMB(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + " MB"; }
+
   function uploadFiles(files) {
     var list = Array.prototype.slice.call(files), log = $("upLog");
     log.innerHTML = "";
+    var rows = list.map(function (f) {
+      var el = document.createElement("div");
+      el.className = "up wait";
+      el.innerHTML = '<div class="up-top"><span class="up-name"></span><span class="up-pct">等待中</span></div>' +
+        '<div class="bar"><i></i></div><div class="up-st">' + fmtMB(f.size) + '</div>';
+      el.querySelector(".up-name").textContent = f.name;
+      log.appendChild(el);
+      return el;
+    });
     (function next(i) {
       if (i >= list.length) { loadDocs(); return; }
-      var f = list[i], line = document.createElement("div");
-      line.textContent = f.name + " 上传中…"; line.style.color = "var(--muted)"; log.appendChild(line);
-      api("api/admin/docs/upload", { body: f, headers: { "X-Filename": encodeURIComponent(f.name) } }).then(function (j) {
-        line.textContent = f.name + "：读取到 " + j.chars.toLocaleString() + " 字"; line.style.color = "var(--ok)";
-      }).catch(function (e) {
-        line.textContent = f.name + "：" + e.message; line.style.color = "var(--err)";
-      }).then(function () { next(i + 1); });
+      uploadOne(list[i], rows[i], function () { next(i + 1); });
     })(0);
+  }
+
+  function uploadOne(f, el, done) {
+    var pct = el.querySelector(".up-pct"), bar = el.querySelector(".bar i"), st = el.querySelector(".up-st"), timer = null;
+    function state(cls, p, s) { el.className = "up " + cls; pct.textContent = p; st.textContent = s; }
+    function fail(msg) { clearInterval(timer); state("fail", "失败", msg); done(); }
+    if (maxUploadMb && f.size > maxUploadMb * 1048576) {
+      return fail("文件 " + fmtMB(f.size) + "，超过上限 " + maxUploadMb + " MB，可在 config.json 的 max_upload_mb 中调整");
+    }
+    state("", "0%", "上传中 · 0 / " + fmtMB(f.size));
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "api/admin/docs/upload");
+    xhr.setRequestHeader("X-Admin-Password", encodeURIComponent(pw));
+    xhr.setRequestHeader("X-Filename", encodeURIComponent(f.name));
+    xhr.setRequestHeader("X-Show-Source", $("showSrc").checked ? "1" : "0");
+    xhr.upload.onprogress = function (e) {
+      if (!e.lengthComputable) return;
+      var p = Math.min(100, Math.round(e.loaded / e.total * 100));
+      bar.style.width = p + "%"; pct.textContent = p + "%";
+      st.textContent = "上传中 · " + fmtMB(e.loaded) + " / " + fmtMB(e.total);
+    };
+    xhr.upload.onload = function () {
+      var t0 = Date.now();
+      state("parsing", "解析中", "上传完成，正在读取文字…");
+      timer = setInterval(function () {
+        st.textContent = "上传完成，正在读取文字… " + Math.round((Date.now() - t0) / 1000) + " 秒（大型 PDF 可能需要几十秒）";
+      }, 1000);
+    };
+    xhr.onload = function () {
+      clearInterval(timer);
+      var j = {}; try { j = JSON.parse(xhr.responseText); } catch (e) {}
+      if (xhr.status === 401) { fail("管理密码已失效，请重新登录"); logout(); return; }
+      if (xhr.status !== 200) { fail(j.error || ("出错了（" + xhr.status + "）")); return; }
+      state("done", "完成", "已加入资料库 · 读取到 " + j.chars.toLocaleString() + " 字");
+      done();
+    };
+    xhr.onerror = function () {
+      fail("连接中断：文件可能超过上传上限" + (maxUploadMb ? "（" + maxUploadMb + " MB）" : "") + "，或服务已停止");
+    };
+    xhr.send(f);
   }
   var drop = $("drop");
   drop.onclick = function () { $("docFiles").click(); };
@@ -389,7 +538,7 @@
   function loadInst() {
     api("api/admin/settings").then(function (j) {
       $("instText").value = j.instructions || "";
-      $("infoText").value = j.company_info || ""; $("sInfo").textContent = j.company_info ? "已设置" : "未设置";
+      $("infoText").value = j.company_info || "";
     });
   }
   $("infoSave").onclick = function () {
@@ -403,10 +552,133 @@
     }).catch(function (e) { msg($("instMsg"), e.message); });
   };
 
+
+  // ---------- Skill ----------
+  var skills = [], editing = "";
+  var TPL_PH = { chat: "员工提问时直接回复这段内容，例如：\n年假天数按工龄计算：满 1 年 5 天，满 10 年 10 天，满 20 年 15 天。\n申请方式：OA 系统 > 请假申请，至少提前 3 个工作日。",
+                 mail: "邮件生成时按这个模板撰写，例如：\nSubject: Shipment Delay Notice - PO#[PO号]\nDear [Name],\nWe regret to inform you that ..." };
+  var GD_PH = { chat: "告诉 AI 回答这类问题的要求，例如：\n先说明结论，再分条列出办理步骤；最后提醒员工以人事部最新通知为准。",
+                mail: "告诉 AI 写这类邮件的要求，例如：\n语气正式，先致歉再说明原因，给出新的交期，结尾提供联系人。" };
+  function skForm() {
+    var scope = $("skScope").value, kind = $("skKind").value;
+    $("skContentL").textContent = kind === "template" ? "模板内容" : "引导说明";
+    $("skContent").placeholder = (kind === "template" ? TPL_PH : GD_PH)[scope];
+  }
+  $("skScope").onchange = skForm; $("skKind").onchange = skForm; skForm();
+  function skReset() {
+    editing = ""; $("skName").value = $("skTrig").value = $("skContent").value = "";
+    $("skScope").value = "chat"; $("skKind").value = "template"; $("skCancel").hidden = true; skForm();
+  }
+  function loadSkills() { api("api/admin/skills").then(function (j) { skills = j.items; renderSkills(); }); }
+  function renderSkills() {
+    $("skBody").innerHTML = skills.length ? skills.map(function (k, i) {
+      return "<tr><td>" + esc(k.name) + '</td><td><span class="tagx' + (k.scope === "mail" ? " mail" : "") + '">' + (k.scope === "mail" ? "邮件生成" : "AI 助手") +
+        '</span> <span class="tagx ' + (k.kind === "template" ? "tpl" : "gd") + '">' + (k.kind === "template" ? "模板" : "引导") + '</span></td><td><div class="trig">' +
+        k.triggers.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") + "</div></td><td>" + (k.hits || 0) +
+        '</td><td><input type="checkbox" class="toggle" data-sk="' + i + '"' + (k.enabled !== false ? " checked" : "") + '></td><td class="act"><button class="btn sm" data-ske="' + i +
+        '">编辑</button> <button class="btn sm danger" data-skd="' + i + '">删除</button></td></tr>';
+    }).join("") : '<tr><td colspan="6" class="empty">还没有 Skill</td></tr>';
+  }
+  $("skBody").onclick = function (ev) {
+    var t = ev.target, k;
+    if (t.dataset.ske !== undefined) {
+      k = skills[+t.dataset.ske]; editing = k.id;
+      $("skName").value = k.name; $("skScope").value = k.scope; $("skKind").value = k.kind;
+      $("skTrig").value = k.triggers.join(", "); $("skContent").value = k.content; $("skCancel").hidden = false; skForm();
+      $("skForm").scrollIntoView({ behavior: "smooth", block: "start" }); $("skName").focus();
+    } else if (t.dataset.skd !== undefined) {
+      k = skills[+t.dataset.skd];
+      if (!confirm("删除 Skill“" + k.name + "”？")) return;
+      api("api/admin/skills/delete", { json: { id: k.id } }).then(loadSkills);
+    } else if (t.dataset.sk !== undefined) {
+      k = skills[+t.dataset.sk];
+      api("api/admin/skills/toggle", { json: { id: k.id, enabled: t.checked } }).then(loadSkills);
+    }
+  };
+  $("skSave").onclick = function () {
+    api("api/admin/skills", { json: { id: editing, name: $("skName").value, scope: $("skScope").value, kind: $("skKind").value,
+      triggers: $("skTrig").value, content: $("skContent").value } }).then(function () {
+      msg($("skMsg"), editing ? "已更新" : "已添加", true); skReset(); loadSkills();
+    }).catch(function (e) { msg($("skMsg"), e.message); });
+  };
+  $("skCancel").onclick = function () { skReset(); msg($("skMsg"), ""); };
+
+  // ---------- 回答反馈 ----------
+  var feedback = [], fbFilter = 0;
+  var I_UP = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3z"/><path d="M7 10l4-8a3 3 0 0 1 3 3v4h5.6a2 2 0 0 1 2 2.3l-1.4 8.4A2 2 0 0 1 18.2 21H7"/></svg>';
+  var I_DOWN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3z"/><path d="M17 14l-4 8a3 3 0 0 1-3-3v-4H4.4a2 2 0 0 1-2-2.3l1.4-8.4A2 2 0 0 1 5.8 3H17"/></svg>';
+  function loadFeedback() {
+    api("api/admin/feedback").then(function (j) {
+      feedback = j.items; recStats = j.stats; setStats();
+      if (!j.keep_text) $("fbHelp").textContent = "已关闭保存提问原文（record_questions 为 false），这里只统计评价数量。";
+      renderFeedback();
+    });
+  }
+  function renderFeedback() {
+    var list = feedback.filter(function (f) { return !fbFilter || f.rating === fbFilter; });
+    $("fbCount").textContent = "共 " + list.length + " 条";
+    $("fbList").innerHTML = list.length ? list.slice(0, 300).map(function (f) {
+      var i = feedback.indexOf(f);
+      return '<div class="fbrow"><div class="top"><span class="rt ' + (f.rating === 1 ? "r-up" : "r-down") + '">' + (f.rating === 1 ? I_UP : I_DOWN) + '</span><span class="q">' +
+        esc(f.question || "（未保存问题原文）") + '</span><span class="t">' + esc(f.time) + '</span><button class="btn sm danger" data-fd="' + i + '">删除</button></div>' +
+        (f.answer ? "<details><summary>查看回答" + (f.skill ? " · Skill：" + esc(f.skill) : "") + "</summary><pre>" + esc(f.answer) + "</pre>" +
+          (f.sources && f.sources.length ? '<div class="src">来源：' + f.sources.map(esc).join("、") + "</div>" : "") + "</details>" : "") + "</div>";
+    }).join("") : '<div class="empty">暂无反馈</div>';
+  }
+  $("fbFilter").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    fbFilter = +b.dataset.f;
+    Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle("active", x === b); });
+    renderFeedback();
+  };
+  $("fbList").onclick = function (e) {
+    var t = e.target; if (t.dataset.fd === undefined) return;
+    api("api/admin/feedback/delete", { json: { id: feedback[+t.dataset.fd].id } }).then(loadFeedback);
+  };
+  $("fbClear").onclick = function () {
+    if (!feedback.length || !confirm("确定清空全部 " + feedback.length + " 条反馈记录？")) return;
+    api("api/admin/feedback/clear", { json: {} }).then(loadFeedback);
+  };
+
+  // ---------- 未答问题 ----------
+  var unanswered = [];
+  function loadUnanswered() {
+    api("api/admin/unanswered").then(function (j) {
+      unanswered = j.items;
+      if (recStats) { recStats.unanswered = unanswered.length; setStats(); }
+      if (!j.keep_text) $("unHelp").textContent = "已关闭保存提问原文（record_questions 为 false），不会记录未答问题。";
+      $("unCount").textContent = "共 " + unanswered.length + " 个";
+      $("unBody").innerHTML = unanswered.length ? unanswered.map(function (u, i) {
+        return "<tr><td>" + esc(u.question) + '</td><td><span class="cnt">' + u.count + "</span></td><td>" + esc(u.last) +
+          '</td><td class="act"><button class="btn sm" data-us="' + i + '">建 Skill</button> <button class="btn sm" data-ud="' + i + '">已处理</button></td></tr>';
+      }).join("") : '<tr><td colspan="4" class="empty">暂无未答问题</td></tr>';
+    });
+  }
+  $("unBody").onclick = function (e) {
+    var t = e.target, u;
+    if (t.dataset.ud !== undefined) {
+      api("api/admin/unanswered/delete", { json: { id: unanswered[+t.dataset.ud].id } }).then(loadUnanswered);
+    } else if (t.dataset.us !== undefined) {
+      u = unanswered[+t.dataset.us]; skReset();
+      $("skName").value = u.question.slice(0, 20); $("skTrig").value = u.question.slice(0, 30);
+      switchTab("skills"); msg($("skMsg"), "已带入问题，请把触发词改成关键词后保存", true); $("skTrig").focus();
+    }
+  };
+  $("unClear").onclick = function () {
+    if (!unanswered.length || !confirm("确定清空全部未答问题记录？")) return;
+    api("api/admin/unanswered/clear", { json: {} }).then(loadUnanswered);
+  };
+
   // ---------- 效果测试 ----------
   $("testBtn").onclick = function () {
     api("api/admin/test", { json: { text: $("testText").value } }).then(function (j) {
-      var h = "<h4>匹配到的术语（" + j.terms.length + "）</h4>";
+      var h = "";
+      if (j.skills && j.skills.length) {
+        h += "<h4>命中的 Skill</h4>" + '<div class="chips">' + j.skills.map(function (k) {
+          return '<span class="chip">' + esc(k.name) + " · " + (k.scope === "mail" ? "邮件生成" : "AI 助手") + " · " + (k.kind === "template" ? "模板" : "引导") + "</span>";
+        }).join("") + "</div>";
+      }
+      h += "<h4>匹配到的术语（" + j.terms.length + "）</h4>";
       h += j.terms.length ? '<div class="chips">' + j.terms.map(function (t) { return '<span class="chip">' + esc(t.zh) + " → " + esc(t.en) + "</span>"; }).join("") + "</div>"
         : '<div class="intro">没有匹配到术语</div>';
       h += "<h4>找到的参考资料（" + j.refs.length + "）</h4>";

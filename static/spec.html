@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>规格书要点 · 内网办公助手</title>
+<style>
+  :root {
+    --text: #1c1c1e; --muted: #6e6e73; --faint: #a1a1a6;
+    --glass: rgba(255,255,255,.58); --glass-hi: rgba(255,255,255,.78); --glass-line: rgba(255,255,255,.8);
+    --hair: rgba(60,60,67,.12); --fill: rgba(118,118,128,.12); --fill-2: rgba(118,118,128,.08);
+    --blue: #0a84ff; --indigo: #5e5ce6; --teal: #32ade6; --mint: #00c7be; --green: #30d158;
+    --orange: #ff9f0a; --pink: #ff375f; --purple: #bf5af2; --yellow: #ffd60a;
+    --g-blue: linear-gradient(135deg, #3ea0ff, #5e5ce6);
+    --g-mint: linear-gradient(135deg, #2fd4c4, #30b35a);
+    --g-sun: linear-gradient(135deg, #ffb340, #ff5e7a);
+    --g-violet: linear-gradient(135deg, #c77dff, #7b61ff);
+    --ok: #1f9d55; --err: #e5383b;
+    --r-xl: 26px; --r-lg: 20px; --r-md: 14px; --r-sm: 10px;
+    --shadow: 0 10px 30px rgba(40,60,120,.08), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-hi: 0 18px 40px rgba(40,60,120,.14), 0 2px 6px rgba(0,0,0,.05);
+    --ease: cubic-bezier(.22,.8,.24,1);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    color: var(--text); font-size: 15px; line-height: 1.55; min-height: 100vh; background: #f4f6fb;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  a { color: inherit; }
+  ::selection { background: rgba(10,132,255,.2); }
+
+  /* 背景：柔和彩色光斑 */
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(160deg, #f6f9ff 0%, #fbf6ff 50%, #f2fbf8 100%); }
+  .bg i { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .55; animation: drift 26s var(--ease) infinite alternate; }
+  .bg i:nth-child(1) { width: 560px; height: 560px; background: #9cc9ff; top: -180px; left: -140px; }
+  .bg i:nth-child(2) { width: 460px; height: 460px; background: #ffc2dc; top: -60px; right: -120px; animation-delay: -6s; }
+  .bg i:nth-child(3) { width: 520px; height: 520px; background: #b5f0d8; bottom: -220px; left: 18%; animation-delay: -12s; }
+  .bg i:nth-child(4) { width: 380px; height: 380px; background: #ffe0ad; bottom: -80px; right: 6%; animation-delay: -18s; }
+  .bg i:nth-child(5) { width: 340px; height: 340px; background: #d6ccff; top: 38%; left: 46%; opacity: .4; animation-delay: -9s; }
+  @keyframes drift { to { transform: translate3d(50px, 36px, 0) scale(1.1); } }
+
+  .glass { background: var(--glass); -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%);
+    border: 1px solid var(--glass-line); box-shadow: var(--shadow); }
+
+  /* 顶栏 */
+  .topbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.5); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border-bottom: 1px solid var(--hair); }
+  .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 0 24px; min-height: 60px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; letter-spacing: .2px; text-decoration: none; white-space: nowrap; }
+  .logo { width: 30px; height: 30px; border-radius: 9px; background: var(--g-blue); display: grid; place-items: center; box-shadow: 0 4px 12px rgba(62,110,255,.35); }
+  .seg { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--fill); }
+  .seg a, .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 9px; font-size: 14px; color: var(--muted); text-decoration: none; cursor: pointer; white-space: nowrap; transition: background .3s var(--ease), color .3s var(--ease), box-shadow .3s var(--ease); }
+  .seg a:hover, .seg button:hover { color: var(--text); }
+  .seg a.active, .seg button.active { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .pill { margin-left: auto; display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); padding: 5px 12px; border-radius: 20px; background: var(--fill-2); white-space: nowrap; }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); transition: background .4s; }
+  .pill.ok .dot { background: var(--green); box-shadow: 0 0 0 3px rgba(48,209,88,.18); }
+  .pill.err .dot { background: var(--pink); box-shadow: 0 0 0 3px rgba(255,55,95,.15); }
+
+  /* 按钮与输入 */
+  .btn { border: 0; background: var(--fill); color: var(--text); padding: 8px 16px; border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    transition: transform .25s var(--ease), background .25s var(--ease), box-shadow .25s var(--ease), opacity .25s; }
+  .btn:hover:not(:disabled) { background: rgba(118,118,128,.18); }
+  .btn:active:not(:disabled) { transform: scale(.96); }
+  .btn.primary { background: var(--g-blue); color: #fff; font-weight: 600; box-shadow: 0 6px 18px rgba(62,110,255,.32); }
+  .btn.primary:hover:not(:disabled) { background: var(--g-blue); box-shadow: 0 8px 22px rgba(62,110,255,.42); filter: brightness(1.05); }
+  .btn.danger { color: var(--err); background: rgba(255,59,48,.09); }
+  .btn.danger:hover:not(:disabled) { background: rgba(255,59,48,.15); }
+  .btn.sm { padding: 4px 11px; font-size: 13px; border-radius: 9px; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .field { width: 100%; border: 1px solid var(--hair); background: rgba(255,255,255,.72); border-radius: 12px; padding: 9px 12px; outline: none;
+    transition: border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s; }
+  .field:focus { border-color: rgba(10,132,255,.6); box-shadow: 0 0 0 4px rgba(10,132,255,.14); background: #fff; }
+  .field::placeholder, textarea::placeholder { color: var(--faint); }
+
+  /* 进场动效 */
+  .rise { animation: rise .7s var(--ease) both; animation-delay: var(--d, 0s); }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+  .fade { animation: fade .45s var(--ease) both; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  [hidden] { display: none !important; }
+  @media (max-width: 640px) {
+    .topbar-inner { padding: 8px 16px; gap: 8px 12px; }
+    .topbar-inner > .seg { order: 3; width: 100%; justify-content: space-between; }
+    .topbar-inner > .seg a { flex: 1; text-align: center; padding: 6px 4px; font-size: 13px; }
+    .pill { order: 2; } .pill #pillText { display: none; }
+  }
+
+
+  main { max-width: 1240px; margin: 0 auto; padding: 22px 24px 32px; }
+  .card { border-radius: var(--r-xl); padding: 18px 20px 20px; margin-bottom: 18px; }
+  .card-head { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .card-head h2 { margin: 0; font-size: 17px; font-weight: 650; }
+  .card-head .meta { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .spacer { flex: 1; }
+  .drop { border: 1.5px dashed rgba(123,97,255,.4); border-radius: 20px; padding: 34px 20px; text-align: center; color: var(--muted); cursor: pointer; background: rgba(123,97,255,.04);
+    transition: background .35s var(--ease), border-color .35s, transform .35s var(--ease); }
+  .drop:hover, .drop.over { background: rgba(123,97,255,.09); border-color: var(--purple); transform: scale(1.004); }
+  .drop .ic { width: 48px; height: 48px; border-radius: 15px; background: var(--g-violet); display: grid; place-items: center; margin: 0 auto 12px; box-shadow: 0 8px 18px rgba(123,97,255,.3); }
+  .drop b { display: block; color: var(--text); font-weight: 600; font-size: 15.5px; }
+  .drop small { color: var(--faint); }
+  .drop.has b { color: var(--purple); }
+  textarea.field { min-height: 190px; resize: vertical; line-height: 1.65; }
+  .opts { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-top: 14px; }
+  .opts .lbl { font-size: 13px; color: var(--muted); }
+  .lang { padding: 2px; border-radius: 10px; }
+  .lang button { padding: 4px 12px; font-size: 13px; border-radius: 8px; }
+  .btn.go { background: var(--g-violet); color: #fff; font-weight: 600; box-shadow: 0 6px 18px rgba(123,97,255,.32); padding: 9px 20px; }
+  .btn.go:hover:not(:disabled) { background: var(--g-violet); filter: brightness(1.05); box-shadow: 0 8px 22px rgba(123,97,255,.42); }
+  .msg { font-size: 13px; margin-top: 10px; min-height: 0; }
+  .msg.err { color: var(--err); }
+
+  .prog .bar { position: relative; height: 8px; border-radius: 8px; background: rgba(118,118,128,.14); overflow: hidden; }
+  .prog .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 8px; background: var(--g-violet); transition: width .5s var(--ease); }
+  .prog.run .bar i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); background-size: 200% 100%; animation: flow 1.4s linear infinite; }
+  @keyframes flow { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  .prog.done .bar i { background: var(--g-mint); }
+  .prog.fail .bar i { background: linear-gradient(90deg, #ff8a8a, #e5383b); }
+  .prog .st { font-size: 13px; color: var(--muted); margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .warn { margin-top: 10px; font-size: 13px; color: #a05a00; background: rgba(255,159,10,.12); border-radius: 12px; padding: 8px 12px; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .filters button { border: 0; cursor: pointer; font-size: 12.5px; padding: 4px 11px; border-radius: 10px; background: var(--fill-2); color: var(--muted); transition: background .25s, color .25s, box-shadow .25s; }
+  .filters button.active { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .filters button i { font-style: normal; opacity: .55; margin-left: 4px; }
+  .table-wrap { max-height: 68vh; overflow: auto; border-radius: 16px; background: rgba(255,255,255,.6); border: 1px solid var(--hair); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  th { position: sticky; top: 0; z-index: 1; background: rgba(248,249,252,.94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-weight: 600; color: var(--faint); font-size: 12px; letter-spacing: .3px; white-space: nowrap; }
+  tbody tr { transition: background .25s; }
+  tbody tr.new { animation: fade .4s var(--ease) both; }
+  tbody tr:hover { background: rgba(123,97,255,.05); }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.n, td.p { color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.req { font-weight: 500; }
+  td.src { color: var(--muted); font-size: 13px; }
+  .cat { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 9px; white-space: nowrap; background: rgba(var(--c), .13); color: rgb(var(--c)); filter: saturate(1.1) brightness(.85); }
+  .empty { text-align: center; color: var(--faint); padding: 34px; }
+  .note { font-size: 12.5px; color: var(--faint); margin-top: 10px; }
+  footer { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--faint); padding: 0 24px 22px; }
+  @media (max-width: 760px) { main { padding: 16px; } .card { padding: 16px; } td.src, th.src { display: none; } }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="./"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span>内网办公助手</a><nav class="seg"><a href="./">首页</a><a href="chat">AI 助手</a><a href="translate">邮件助手</a><a href="spec" class="active">规格书</a><a href="admin">资料库</a></nav><div class="pill" id="pill"><span class="dot"></span><span id="pillText">检查中…</span></div></div></header>
+<main>
+  <section class="card glass rise">
+    <div class="card-head">
+      <h2>规格书要点</h2>
+      <div class="seg" id="srcSeg"><button data-s="file" class="active">上传文件</button><button data-s="text">粘贴文字</button></div>
+    </div>
+    <div id="fileBox">
+      <div class="drop" id="drop"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 20h16"/></svg></div><b id="dropName">点击或拖入客户文件</b><small>PDF · Word（.docx） · 中文或英文</small></div>
+      <input type="file" id="file" accept=".pdf,.docx" hidden>
+    </div>
+    <div id="textBox" hidden><textarea class="field" id="text" placeholder="粘贴客户邮件或规格要求（中文或英文）"></textarea></div>
+    <div class="opts">
+      <span class="lbl">表格语言</span>
+      <div class="seg lang" id="langSeg"><button data-l="zh" class="active">中文</button><button data-l="en">English</button></div>
+      <span class="spacer"></span>
+      <button class="btn" id="stopBtn" hidden>停止</button>
+      <button class="btn go" id="goBtn">生成要求表</button>
+    </div>
+    <div class="msg err" id="msg"></div>
+  </section>
+
+  <section class="card glass fade" id="progCard" hidden>
+    <div class="card-head"><h2 id="docName"></h2><span class="meta" id="docMeta"></span><span class="spacer"></span><span class="meta" id="elapsed"></span></div>
+    <div class="prog" id="prog"><div class="bar"><i id="barFill"></i></div><div class="st" id="progText"></div></div>
+    <div class="warn" id="warn" hidden></div>
+  </section>
+
+  <section class="card glass fade" id="resCard" hidden>
+    <div class="card-head">
+      <h2>客户要求</h2><span class="meta" id="resCount"></span>
+      <span class="spacer"></span>
+      <button class="btn sm" id="copyBtn">复制表格</button>
+      <button class="btn sm" id="csvBtn">导出 Excel</button>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th style="width:44px">#</th><th style="width:96px">类别</th><th style="width:18%">项目</th><th>要求</th><th style="width:56px">页码</th><th class="src" style="width:28%">原文</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <div class="note">AI 提取可能遗漏或有误，请对照原文核对。</div>
+  </section>
+</main>
+<footer><span style="display:inline-flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> 数据仅在内网处理 · 文件不会保存</span><span>·</span><span id="footer"></span></footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var source = "file", lang = "zh", picked = null, maxUploadMb = 0, controller = null, timer = null;
+  var rows = [], seen = {}, filter = "", docTitle = "", shown = 0;
+  var COLORS = ["10,132,255", "0,170,160", "255,140,0", "191,90,242", "255,55,95", "48,170,80", "94,92,230", "50,173,230", "200,150,0", "120,120,128"];
+  var catColor = {};
+
+  function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function fmtMB(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(1) + " MB"; }
+  function showMsg(t) { $("msg").textContent = t || ""; }
+  try { if (localStorage.getItem("spec_lang") === "en") lang = "en"; } catch (e) {}
+
+  function segSelect(seg, attr, val) {
+    Array.prototype.forEach.call(seg.children, function (b) { b.classList.toggle("active", b.dataset[attr] === val); });
+  }
+  segSelect($("langSeg"), "l", lang);
+  $("srcSeg").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b || controller) return;
+    source = b.dataset.s; segSelect(this, "s", source);
+    $("fileBox").hidden = source !== "file"; $("textBox").hidden = source !== "text"; showMsg("");
+    if (source === "text") $("text").focus();
+  };
+  $("langSeg").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b || controller) return;
+    lang = b.dataset.l; segSelect(this, "l", lang);
+    try { localStorage.setItem("spec_lang", lang); } catch (err) {}
+  };
+
+  // ---------- 选择文件 ----------
+  function pick(f) {
+    if (!f) return;
+    if (!/\.(pdf|docx)$/i.test(f.name)) { showMsg(/\.doc$/i.test(f.name) ? "请先在 Word 中另存为 .docx" : "请选择 PDF 或 Word（.docx）文件"); return; }
+    if (maxUploadMb && f.size > maxUploadMb * 1048576) { showMsg("文件 " + fmtMB(f.size) + "，超过上限 " + maxUploadMb + " MB"); return; }
+    picked = f; showMsg("");
+    $("dropName").textContent = f.name + " · " + fmtMB(f.size); $("drop").classList.add("has");
+  }
+  var drop = $("drop");
+  drop.onclick = function () { if (!controller) $("file").click(); };
+  $("file").onchange = function () { pick(this.files[0]); this.value = ""; };
+  drop.ondragover = function (e) { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = function () { drop.classList.remove("over"); };
+  drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove("over"); if (!controller) pick(e.dataTransfer.files[0]); };
+
+  // ---------- 进度 ----------
+  function progress(cls, pct, text) {
+    $("prog").className = "prog " + (cls || ""); $("barFill").style.width = pct + "%";
+    if (text != null) $("progText").textContent = text;
+  }
+  function setBusy(b) {
+    $("goBtn").hidden = b; $("stopBtn").hidden = !b;
+    if (!b) { clearInterval(timer); controller = null; }
+  }
+
+  // ---------- 表格 ----------
+  function norm(s) { return (s || "").toLowerCase().replace(/[\s，。,.;；:："“”'()（）]/g, ""); }
+  function parseLine(line) {
+    line = line.trim().replace(/^[-*]\s+/, "");
+    if (line.indexOf("|") < 0) return null;
+    var c = line.replace(/^\|/, "").replace(/\|$/, "").split("|").map(function (x) { return x.trim(); });
+    if (c.length < 3 || /^[-:\s]*$/.test(c.join(""))) return null;
+    if (/^(类别|category)$/i.test(c[0]) || /^(要求|requirement)$/i.test(c[2])) return null;
+    while (c.length < 5) c.push("");
+    if (c.length > 5) c = c.slice(0, 4).concat([c.slice(4).join(" | ")]);
+    var page = c[3].replace(/第|页|p\.?\s*|page\s*/gi, "").trim();
+    if (page === "-" || page === "—" || page === "无" || /^n\/?a$/i.test(page)) page = "";
+    if (!c[2] && !c[1]) return null;
+    return { cat: c[0] || "其他", item: c[1], req: c[2], page: page, src: c[4] };
+  }
+  function addRow(r) {
+    var key = norm(r.item) + "|" + norm(r.req);
+    if (seen[key]) return;
+    seen[key] = true; rows.push(r);
+    if (!catColor[r.cat]) catColor[r.cat] = COLORS[Object.keys(catColor).length % COLORS.length];
+    renderTable();
+  }
+  function renderTable() {
+    var counts = {};
+    rows.forEach(function (r) { counts[r.cat] = (counts[r.cat] || 0) + 1; });
+    var cats = Object.keys(counts);
+    if (filter && !counts[filter]) filter = "";
+    $("filters").innerHTML = cats.length > 1 ? ['<button data-f=""' + (filter ? "" : ' class="active"') + ">全部<i>" + rows.length + "</i></button>"].concat(cats.map(function (c) {
+      return '<button data-f="' + esc(c) + '"' + (filter === c ? ' class="active"' : "") + ">" + esc(c) + "<i>" + counts[c] + "</i></button>";
+    })).join("") : "";
+    var list = rows.filter(function (r) { return !filter || r.cat === filter; });
+    $("resCount").textContent = rows.length + " 条";
+    $("tbody").innerHTML = list.length ? list.map(function (r) {
+      var idx = rows.indexOf(r);
+      return '<tr' + (idx >= shown ? ' class="new"' : "") + '><td class="n">' + (idx + 1) + '</td><td><span class="cat" style="--c:' + catColor[r.cat] + '">' + esc(r.cat) + "</span></td><td>" + esc(r.item) +
+        '</td><td class="req">' + esc(r.req) + '</td><td class="p">' + esc(r.page) + '</td><td class="src">' + esc(r.src) + "</td></tr>";
+    }).join("") : '<tr><td colspan="6" class="empty">' + (controller ? "正在分析…" : "没有识别到明确的要求") + "</td></tr>";
+    shown = rows.length;
+  }
+  $("filters").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; filter = b.dataset.f; renderTable(); };
+
+  function headers() { return lang === "en" ? ["No.", "Category", "Item", "Requirement", "Page", "Source"] : ["序号", "类别", "项目", "要求", "页码", "原文"]; }
+  function matrix() { return rows.map(function (r, i) { return [i + 1, r.cat, r.item, r.req, r.page, r.src]; }); }
+  $("copyBtn").onclick = function () {
+    var tsv = [headers()].concat(matrix()).map(function (r) { return r.map(function (c) { return String(c).replace(/[\t\n]/g, " "); }).join("\t"); }).join("\n");
+    var btn = this, ok = function () { btn.textContent = "已复制"; setTimeout(function () { btn.textContent = "复制表格"; }, 1500); };
+    var fallback = function () {
+      var ta = document.createElement("textarea"); ta.value = tsv; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) {} document.body.removeChild(ta);
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(tsv).then(ok, fallback); else fallback();
+  };
+  $("csvBtn").onclick = function () {
+    var csv = [headers()].concat(matrix()).map(function (r) {
+      return r.map(function (c) { c = String(c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(",");
+    }).join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = (docTitle || "规格书").replace(/\.[^.]+$/, "") + (lang === "en" ? "-requirements.csv" : "-要求清单.csv");
+    a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  };
+
+  // ---------- 处理 ----------
+  function parseDoc() {
+    var body, name;
+    if (source === "file") {
+      if (!picked) { showMsg("请先选择文件"); return null; }
+      body = picked; name = picked.name;
+    } else {
+      var t = $("text").value.trim();
+      if (!t) { showMsg("请先粘贴内容"); $("text").focus(); return null; }
+      body = new Blob([t], { type: "text/plain;charset=utf-8" }); name = "粘贴内容.txt";
+    }
+    docTitle = source === "file" ? name : "粘贴内容";
+    return fetch("api/spec/parse", { method: "POST", headers: { "X-Filename": encodeURIComponent(name) }, body: body, signal: controller.signal })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "读取失败（" + r.status + "）"); return j; }); });
+  }
+
+  function runSegment(text, i, total) {
+    return fetch("api/spec/run", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text, lang: lang, part: i + 1 }), signal: controller.signal
+    }).then(function (resp) {
+      if (!resp.ok) return resp.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.error || "服务出错（" + resp.status + "）"); });
+      var reader = resp.body.getReader(), dec = new TextDecoder("utf-8"), buf = "", out = "";
+      function flush(final) {
+        var lines = out.split("\n"); out = final ? "" : lines.pop();
+        lines.forEach(function (l) { var r = parseLine(l.replace(/<\/?think>/g, "")); if (r) addRow(r); });
+      }
+      function handle(line) {
+        if (!line.trim()) return;
+        var m = JSON.parse(line);
+        if (m.error) throw new Error(m.error);
+        if (m.t) { out += m.t; flush(false); }
+      }
+      function pump() {
+        return reader.read().then(function (r) {
+          if (r.done) { if (buf) handle(buf); flush(true); return; }
+          buf += dec.decode(r.value, { stream: true });
+          var lines = buf.split("\n"); buf = lines.pop(); lines.forEach(handle);
+          return pump();
+        });
+      }
+      return pump();
+    });
+  }
+
+  function start() {
+    if (controller) return;
+    showMsg("");
+    controller = new AbortController();
+    rows = []; seen = {}; filter = ""; catColor = {}; shown = 0;
+    var t0 = Date.now();
+    var p = parseDoc();
+    if (!p) { controller = null; return; }
+    setBusy(true);
+    timer = setInterval(function () { $("elapsed").textContent = "用时 " + Math.round((Date.now() - t0) / 1000) + " 秒"; }, 500);
+    $("progCard").hidden = false; $("warn").hidden = true; $("resCard").hidden = true;
+    $("docName").textContent = docTitle; $("docMeta").textContent = ""; $("elapsed").textContent = "";
+    progress("run", 3, "正在读取文件…");
+    var segs = [];
+    p.then(function (doc) {
+      segs = doc.segments;
+      $("docMeta").textContent = (doc.pages ? doc.pages + " 页 · " : "") + doc.chars.toLocaleString() + " 字";
+      if (doc.empty_pages && doc.empty_pages.length) {
+        var e = doc.empty_pages;
+        $("warn").textContent = "第 " + (e.length > 12 ? e.slice(0, 12).join("、") + " 等" : e.join("、")) + " 页没有读到文字（可能是扫描页或图片），这些页的内容不在表格中，请人工查看。";
+        $("warn").hidden = false;
+      }
+      $("resCard").hidden = false; renderTable();
+      var chain = Promise.resolve();
+      segs.forEach(function (s, i) {
+        chain = chain.then(function () {
+          progress("run", Math.max(5, Math.round(i / segs.length * 100)),
+            segs.length > 1 ? "正在分析第 " + (i + 1) + " / " + segs.length + " 段 · 已找到 " + rows.length + " 条" : "正在分析 · 已找到 " + rows.length + " 条");
+          return runSegment(s, i, segs.length);
+        });
+      });
+      return chain;
+    }).then(function () {
+      progress("done", 100, "完成 · 共 " + rows.length + " 条要求");
+    }).catch(function (e) {
+      if (e.name === "AbortError") { progress("fail", 100, "已停止 · 已找到 " + rows.length + " 条"); return; }
+      var m = e.message === "Failed to fetch" ? "无法连接到服务，请检查网络或联系 IT" : e.message;
+      if (!segs.length) { $("progCard").hidden = true; showMsg(m); }
+      else progress("fail", 100, m + " · 已找到 " + rows.length + " 条");
+    }).then(function () { setBusy(false); renderTable(); });
+  }
+  $("goBtn").onclick = start;
+  $("stopBtn").onclick = function () { if (controller) controller.abort(); };
+
+  fetch("api/modes").then(function (r) { return r.json(); }).then(function (j) {
+    maxUploadMb = j.max_upload_mb || 0; $("footer").textContent = j.model;
+  }).catch(function () {});
+  fetch("api/health").then(function (r) { return r.json(); }).then(function (j) {
+    var p = $("pill");
+    if (j.ollama && j.model_found) { p.className = "pill ok"; $("pillText").textContent = "AI 服务正常"; }
+    else if (j.ollama) { p.className = "pill err"; $("pillText").textContent = "未找到模型，请联系 IT"; }
+    else { p.className = "pill err"; $("pillText").textContent = "AI 服务未启动"; }
+  }).catch(function () { $("pill").className = "pill err"; $("pillText").textContent = "无法连接服务"; });
+})();
+</script>
+</body>
+</html>

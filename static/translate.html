@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>邮件翻译 · 内网办公助手</title>
+<title>邮件助手 · 内网办公助手</title>
 <style>
   :root {
     --text: #1c1c1e; --muted: #6e6e73; --faint: #a1a1a6;
@@ -85,7 +85,7 @@
   @media (max-width: 640px) {
     .topbar-inner { padding: 8px 16px; gap: 8px 12px; }
     .topbar-inner > .seg { order: 3; width: 100%; justify-content: space-between; }
-    .topbar-inner > .seg a { flex: 1; text-align: center; padding: 6px 8px; }
+    .topbar-inner > .seg a { flex: 1; text-align: center; padding: 6px 4px; font-size: 13px; }
     .pill { order: 2; } .pill #pillText { display: none; }
   }
 
@@ -98,8 +98,20 @@
   .mode .mdot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); opacity: .55; transition: opacity .3s, transform .3s var(--ease); }
   .mode.active { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 3px 10px rgba(0,0,0,.08); }
   .mode.active .mdot { opacity: 1; transform: scale(1.25); }
-  .mode:nth-child(1) { --c: var(--blue); } .mode:nth-child(2) { --c: var(--mint); } .mode:nth-child(3) { --c: var(--indigo); }
-  .mode:nth-child(4) { --c: var(--orange); } .mode:nth-child(5) { --c: var(--pink); } .mode:nth-child(6) { --c: var(--purple); }
+  .mode { padding: 9px 22px; font-size: 15px; }
+  .mode:nth-child(1) { --c: var(--blue); } .mode:nth-child(2) { --c: var(--purple); }
+  .panel-head .seg { margin-left: auto; padding: 2px; border-radius: 10px; }
+  .panel-head .seg button { padding: 4px 12px; font-size: 13px; border-radius: 8px; }
+  .form { padding: 6px 20px 14px; display: flex; flex-direction: column; gap: 10px; min-height: 450px; }
+  .form .trio { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px; }
+  @media (max-width: 640px) { .form .trio { grid-template-columns: 1fr; } }
+  .form label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+  .form label i { font-style: normal; color: var(--faint); margin-left: 4px; }
+  .form textarea { height: 150px; padding: 9px 12px; font-size: 15px; line-height: 1.65; resize: vertical; border: 1px solid var(--hair); background: rgba(255,255,255,.72); border-radius: 12px;
+    transition: border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s; }
+  .form textarea:focus { border-color: rgba(10,132,255,.6); box-shadow: 0 0 0 4px rgba(10,132,255,.14); background: #fff; }
+  .form .grow { flex: 1; display: flex; flex-direction: column; }
+  .form .grow textarea { flex: 1; min-height: 130px; }
 
   .work { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
   @media (max-width: 900px) { .work { grid-template-columns: 1fr; } }
@@ -120,6 +132,8 @@
   .switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 19px; height: 19px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.18); transition: transform .35s var(--ease); }
   .switch input:checked { background: var(--green); }
   .switch input:checked::after { transform: translateX(15px); }
+  .lang { padding: 2px; border-radius: 10px; }
+  .lang button { padding: 4px 11px; font-size: 13px; border-radius: 8px; }
   .status { font-size: 13px; color: var(--muted); transition: color .3s; }
   .status.ok { color: var(--ok); }
   .refs { border-top: 1px solid var(--hair); padding: 12px 20px 16px; background: rgba(255,255,255,.35); animation: fade .45s var(--ease) both; }
@@ -139,15 +153,34 @@
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<header class="topbar"><div class="topbar-inner"><a class="brand" href="./"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span>内网办公助手</a><nav class="seg"><a href="./">首页</a><a href="chat">AI 助手</a><a href="translate" class="active">邮件翻译</a><a href="admin">资料库</a></nav><div class="pill" id="pill"><span class="dot"></span><span id="pillText">检查中…</span></div></div></header>
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="./"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span>内网办公助手</a><nav class="seg"><a href="./">首页</a><a href="chat">AI 助手</a><a href="translate" class="active">邮件助手</a><a href="spec">规格书</a><a href="admin">资料库</a></nav><div class="pill" id="pill"><span class="dot"></span><span id="pillText">检查中…</span></div></div></header>
 <main>
-  <div class="modes glass rise" id="modes"></div>
+  <div class="modes glass rise" id="tabs">
+    <button class="mode active" data-tab="translate" title="中文译成英文，外文译成中文"><i class="mdot"></i>自动翻译</button>
+    <button class="mode" data-tab="compose" title="按要求写新邮件或回复客户来信"><i class="mdot"></i>邮件生成</button>
+  </div>
   <div class="work">
     <section class="panel glass rise" style="--d:.06s">
-      <div class="panel-head"><h2>原文</h2><span class="meta" id="count">0 字</span></div>
-      <textarea id="input" spellcheck="false"></textarea>
+      <div id="viewT">
+        <div class="panel-head"><h2>原文</h2><span class="meta" id="count">0 字</span></div>
+        <textarea id="input" spellcheck="false" placeholder="粘贴中文或英文邮件，系统自动判断翻译方向…"></textarea>
+      </div>
+      <div id="viewC" hidden>
+        <div class="panel-head"><h2>邮件生成</h2><div class="seg" id="kindSeg"><button data-k="new" class="active">写新邮件</button><button data-k="reply">回复客户邮件</button></div></div>
+        <div class="form">
+          <div class="trio">
+            <div><label>我的姓名<i>可选</i></label><input class="field" id="sName" autocomplete="off"></div>
+            <div><label>我的职位<i>可选</i></label><input class="field" id="sTitle" autocomplete="off"></div>
+            <div><label>客户信息<i>可选</i></label><input class="field" id="cust" placeholder="姓名、公司" autocomplete="off"></div>
+          </div>
+          <div id="replyBox" hidden><label>客户来信</label><textarea id="replyTo" spellcheck="false" placeholder="粘贴收到的客户邮件…"></textarea></div>
+          <div class="grow"><label id="pointsL">写作要求</label><textarea id="points" spellcheck="false"></textarea></div>
+        </div>
+      </div>
       <div class="panel-foot">
         <label class="switch" id="kbSwitch" title="使用公司资料库"><input type="checkbox" id="useKb" checked>资料库</label>
+        <label class="switch" id="sumSwitch" title="不翻译全文，只提炼要点和需要我方处理的事项"><input type="checkbox" id="sumOn">只看要点</label>
+        <div class="seg lang" id="langSeg" hidden title="输出语言"><button data-l="zh">中文</button><button data-l="en">English</button></div>
         <span class="spacer"></span>
         <button class="btn" id="clearBtn">清空</button>
         <button class="btn" id="stopBtn" hidden>停止</button>
@@ -174,10 +207,52 @@
   var $ = function (id) { return document.getElementById(id); };
   var input = $("input"), output = $("output"), runBtn = $("runBtn"), stopBtn = $("stopBtn"),
       copyBtn = $("copyBtn"), swapBtn = $("swapBtn"), statusEl = $("status");
-  var modes = [], currentMode = "auto", maxChars = 8000, controller = null, resultText = "", timer = null;
+  var tab = "translate", kind = "new", maxChars = 8000, controller = null, resultText = "", timer = null, langs = {};
+  var LANGS = { summary: ["zh", "en"], compose: ["en", "zh"] };
 
-  try { var saved = localStorage.getItem("mt_mode"); if (saved) currentMode = saved; } catch (e) {}
+  try { if (localStorage.getItem("mt_tab") === "compose") tab = "compose"; } catch (e) {}
+  try { var who = JSON.parse(localStorage.getItem("mt_sender") || "{}") || {}; $("sName").value = who.name || ""; $("sTitle").value = who.title || ""; } catch (e) {}
   try { if (localStorage.getItem("mt_kb") === "0") $("useKb").checked = false; } catch (e) {}
+  try { langs = JSON.parse(localStorage.getItem("mt_langs") || "{}") || {}; } catch (e) { langs = {}; }
+
+  // 当前实际功能：自动翻译 / 内容概括（“只看要点”）/ 邮件生成
+  function mode() { return tab === "compose" ? "compose" : ($("sumOn").checked ? "summary" : "auto"); }
+  function currentLang() {
+    var ls = LANGS[mode()] || [];
+    if (!ls.length) return "";
+    return ls.indexOf(langs[mode()]) >= 0 ? langs[mode()] : ls[0];
+  }
+  function renderLang() {
+    var seg = $("langSeg"), cur = currentLang();
+    seg.hidden = !cur;
+    Array.prototype.forEach.call(seg.children, function (b) { b.classList.toggle("active", b.dataset.l === cur); });
+  }
+  $("langSeg").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    langs[mode()] = b.dataset.l; renderLang();
+    try { localStorage.setItem("mt_langs", JSON.stringify(langs)); } catch (err) {}
+  };
+  function renderView() {
+    Array.prototype.forEach.call($("tabs").children, function (b) { b.classList.toggle("active", b.dataset.tab === tab); });
+    $("viewT").hidden = tab !== "translate"; $("viewC").hidden = tab !== "compose"; $("sumSwitch").hidden = tab !== "translate";
+    Array.prototype.forEach.call($("kindSeg").children, function (b) { b.classList.toggle("active", b.dataset.k === kind); });
+    $("replyBox").hidden = kind !== "reply";
+    $("pointsL").innerHTML = kind === "reply" ? "回复要点<i>可选</i>" : "写作要求";
+    $("points").placeholder = kind === "reply" ? "想怎么回复？例如：同意对方的交期要求，但需要先收到 30% 预付款\n不填则根据来信生成回复模板"
+      : "写下要点或提示，例如：\n1. 感谢客户下单 PO#4512\n2. 交期推迟一周到 12 月 20 日\n3. 原因是原材料到货延迟，表示歉意\n\n也可以只写“报价邮件模板”，生成带占位符的模板";
+    renderLang(); updateCount();
+  }
+  $("tabs").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b || controller) return;
+    tab = b.dataset.tab; renderView();
+    try { localStorage.setItem("mt_tab", tab); } catch (err) {}
+    (tab === "compose" ? $("points") : input).focus();
+  };
+  $("kindSeg").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    kind = b.dataset.k; renderView(); (kind === "reply" ? $("replyTo") : $("points")).focus();
+  };
+  $("sumOn").onchange = renderLang;
 
   function setStatus(msg, cls) { statusEl.textContent = msg || ""; statusEl.className = "status" + (cls ? " " + cls : ""); }
   function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
@@ -186,25 +261,6 @@
     var n = input.value.length, over = n > maxChars;
     $("count").textContent = n + " / " + maxChars + " 字" + (over ? "（太长，请分段）" : "");
     $("count").style.color = over ? "var(--err)" : "";
-  }
-
-  function renderModes() {
-    var box = $("modes");
-    if (!modes.some(function (m) { return m.id === currentMode; })) currentMode = "auto";
-    if (!box.children.length) {
-      modes.forEach(function (m) {
-        var b = document.createElement("button");
-        b.className = "mode"; b.dataset.id = m.id; b.title = m.desc;
-        b.innerHTML = '<i class="mdot"></i>' + esc(m.label);
-        b.onclick = function () {
-          currentMode = m.id; renderModes(); input.focus();
-          try { localStorage.setItem("mt_mode", m.id); } catch (e) {}
-        };
-        box.appendChild(b);
-      });
-    }
-    Array.prototype.forEach.call(box.children, function (b) { b.classList.toggle("active", b.dataset.id === currentMode); });
-    modes.forEach(function (m) { if (m.id === currentMode) input.placeholder = m.placeholder; });
   }
 
   function showOutput(text, cls) { output.className = "output" + (cls ? " " + cls : ""); output.textContent = text; }
@@ -219,7 +275,7 @@
 
   function renderRefs(msg) {
     var terms = msg.terms || [], refs = msg.refs || [], html = "";
-    if (!terms.length && !refs.length && !msg.instructions) { $("refs").hidden = true; return; }
+    if (!terms.length && !refs.length && !msg.instructions && !msg.skill) { $("refs").hidden = true; return; }
     if (terms.length) {
       html += '<div class="chips">' + terms.map(function (t) {
         return '<span class="chip">' + esc(t.zh) + "<i>→</i>" + esc(t.en) + "</span>";
@@ -228,13 +284,25 @@
     refs.forEach(function (r) {
       html += "<details><summary>" + esc(r.doc) + "</summary><pre>" + esc(r.text) + "</pre></details>";
     });
-    if (msg.instructions) html += '<div class="muted">已应用翻译要求</div>';
+    if (msg.skill) html += '<div class="muted">已使用模板：' + esc(msg.skill) + "</div>";
+    if (msg.instructions) html += '<div class="muted">已应用邮件要求</div>';
     $("refsBody").innerHTML = html; $("refs").hidden = false;
   }
 
   function run() {
-    var text = input.value.trim();
-    if (!text) { input.focus(); setStatus("请先粘贴或输入内容"); return; }
+    var req = { mode: mode(), lang: currentLang(), use_kb: $("useKb").checked }, text;
+    if (tab === "compose") {
+      req.text = $("points").value.trim();
+      req.reply_to = kind === "reply" ? $("replyTo").value.trim() : "";
+      req.sender_name = $("sName").value.trim(); req.sender_title = $("sTitle").value.trim(); req.customer = $("cust").value.trim();
+      if (kind === "reply" && !req.reply_to) { $("replyTo").focus(); setStatus("请先粘贴客户来信"); return; }
+      if (kind === "new" && !req.text) { $("points").focus(); setStatus("请先填写写作要求"); return; }
+      text = req.text + req.reply_to;
+      try { localStorage.setItem("mt_sender", JSON.stringify({ name: req.sender_name, title: req.sender_title })); } catch (e) {}
+    } else {
+      text = req.text = input.value.trim();
+      if (!text) { input.focus(); setStatus("请先粘贴或输入内容"); return; }
+    }
     if (text.length > maxChars) { setStatus("内容过长，请分段处理"); return; }
 
     resultText = ""; $("refs").hidden = true;
@@ -246,7 +314,7 @@
 
     fetch("api/run", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: currentMode, text: text, use_kb: $("useKb").checked }),
+      body: JSON.stringify(req),
       signal: controller.signal
     }).then(function (resp) {
       if (!resp.ok) {
@@ -279,7 +347,7 @@
     }).catch(function (e) {
       if (e.name === "AbortError") { setStatus("已停止"); if (!resultText) showOutput("已停止", "placeholder"); return; }
       setStatus("");
-      showOutput(e.message === "Failed to fetch" ? "无法连接到翻译服务，请检查网络或联系 IT" : (e.message || "出错了，请重试"), "error");
+      showOutput(e.message === "Failed to fetch" ? "无法连接到服务，请检查网络或联系 IT" : (e.message || "出错了，请重试"), "error");
     }).then(function () {
       clearInterval(timer); controller = null;
       if (resultText) resultText = resultText.replace(/\s+$/, "");
@@ -304,24 +372,28 @@
   runBtn.onclick = run;
   stopBtn.onclick = function () { if (controller) controller.abort(); };
   $("clearBtn").onclick = function () {
-    input.value = ""; resultText = ""; updateCount(); setBusy(false); $("refs").hidden = true;
+    if (tab === "compose") { $("points").value = ""; $("replyTo").value = ""; $("cust").value = ""; } else input.value = "";
+    resultText = ""; updateCount(); setBusy(false); $("refs").hidden = true;
     showOutput("结果会显示在这里", "placeholder"); $("outTitle").textContent = "结果";
-    $("elapsed").textContent = ""; setStatus(""); input.focus();
+    $("elapsed").textContent = ""; setStatus(""); (tab === "compose" ? $("points") : input).focus();
   };
   copyBtn.onclick = copyResult;
-  swapBtn.onclick = function () { input.value = resultText; updateCount(); input.focus(); setStatus("已放回左侧"); };
+  swapBtn.onclick = function () {
+    var box = tab === "compose" ? $("points") : input;
+    if (tab === "compose") { kind = "new"; renderView(); }
+    box.value = resultText; updateCount(); box.focus(); setStatus("已放回左侧");
+  };
   $("useKb").onchange = function () { try { localStorage.setItem("mt_kb", this.checked ? "1" : "0"); } catch (e) {} };
   input.addEventListener("input", updateCount);
-  input.addEventListener("keydown", function (e) {
+  document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); if (!controller) run(); }
   });
 
   fetch("api/modes").then(function (r) { return r.json(); }).then(function (j) {
-    modes = j.modes; maxChars = j.max_input_chars || maxChars;
-    var kb = j.kb || {};
+    maxChars = j.max_input_chars || maxChars;
     $("footer").textContent = j.model;
-    renderModes(); updateCount();
-  }).catch(function () { showOutput("无法连接到翻译服务，请检查网络或联系 IT", "error"); });
+    updateCount();
+  }).catch(function () { showOutput("无法连接到服务，请检查网络或联系 IT", "error"); });
 
   fetch("api/health").then(function (r) { return r.json(); }).then(function (j) {
     var p = $("pill");
@@ -330,7 +402,7 @@
     else { p.className = "pill err"; $("pillText").textContent = "AI 服务未启动"; }
   }).catch(function () { $("pill").className = "pill err"; $("pillText").textContent = "无法连接服务"; });
 
-  updateCount(); input.focus();
+  renderView(); (tab === "compose" ? $("points") : input).focus();
 })();
 </script>
 </body>

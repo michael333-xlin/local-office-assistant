@@ -85,7 +85,7 @@
   @media (max-width: 640px) {
     .topbar-inner { padding: 8px 16px; gap: 8px 12px; }
     .topbar-inner > .seg { order: 3; width: 100%; justify-content: space-between; }
-    .topbar-inner > .seg a { flex: 1; text-align: center; padding: 6px 8px; }
+    .topbar-inner > .seg a { flex: 1; text-align: center; padding: 6px 4px; font-size: 13px; }
     .pill { order: 2; } .pill #pillText { display: none; }
   }
 
@@ -127,7 +127,7 @@
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<header class="topbar"><div class="topbar-inner"><a class="brand" href="./"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span>内网办公助手</a><nav class="seg"><a href="./" class="active">首页</a><a href="chat">AI 助手</a><a href="translate">邮件翻译</a><a href="admin">资料库</a></nav><div class="pill" id="pill"><span class="dot"></span><span id="pillText">检查中…</span></div></div></header>
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="./"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span>内网办公助手</a><nav class="seg"><a href="./" class="active">首页</a><a href="chat">AI 助手</a><a href="translate">邮件助手</a><a href="spec">规格书</a><a href="admin">资料库</a></nav><div class="pill" id="pill"><span class="dot"></span><span id="pillText">检查中…</span></div></div></header>
 <section class="hero">
   <h1 class="rise">你好，需要什么帮助？</h1>
   <form class="ask glass rise" style="--d:.08s" id="askForm" action="chat" method="get">
@@ -151,21 +151,22 @@
     </a>
     <a class="tool glass rise" style="--d:.26s;--g:var(--g-mint);--sh:rgba(48,179,90,.32)" href="translate">
       <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M5.5 5c.8 3 3 5.5 6 7M10.5 5c-.8 3.5-3 6.5-6.5 8"/><path d="M13 21l4-10 4 10M14.5 17.5h5"/></svg></div>
-      <h3>邮件翻译</h3><p>中英互译 · 写邮件 · 润色 · 摘要</p>
+      <h3>邮件助手</h3><p>自动翻译 · 内容概括 · 邮件生成</p>
       <span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
-    <a class="tool glass rise" style="--d:.32s;--g:var(--g-sun);--sh:rgba(255,94,122,.32)" href="admin">
+    <a class="tool glass rise" style="--d:.32s;--g:var(--g-violet);--sh:rgba(123,97,255,.3)" href="spec">
+      <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12h7M8.5 15.5h7M11.5 12v7"/></svg></div>
+      <h3>规格书要点</h3><p>上传客户规格书，生成要求清单</p>
+      <span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="tool glass rise" style="--d:.38s;--g:var(--g-sun);--sh:rgba(255,94,122,.32)" href="admin">
       <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/></svg></div>
-      <h3>资料库<span class="tag">管理员</span></h3><p>文档 · 公司信息 · 术语表</p>
+      <h3>资料库<span class="tag">管理员</span></h3><p>文档 · Skill · 员工反馈</p>
       <span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
-    <div class="tool glass soon rise" style="--d:.38s;--g:var(--g-violet);--sh:rgba(123,97,255,.25)">
-      <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
-      <h3>更多工具</h3><p>敬请期待</p>
-    </div>
   </div>
 </main>
-<footer><span style="display:inline-flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> 数据仅在内网处理</span><span class="sep">·</span><span id="footer"></span></footer>
+<footer><span style="display:inline-flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> 数据仅在内网处理</span><span class="sep" id="sep" hidden>·</span><span id="footer"></span></footer>
 
 <script>
 (function () {
@@ -178,8 +179,7 @@
     else { p.className = "pill err"; $("pillText").textContent = "AI 服务未启动"; }
   }).catch(function () { $("pill").className = "pill err"; $("pillText").textContent = "无法连接服务"; });
   fetch("api/modes").then(function (r) { return r.json(); }).then(function (j) {
-    var kb = j.kb || {};
-    $("footer").textContent = j.model + " · 文档 " + (kb.docs_enabled || 0) + " · 术语 " + (kb.terms || 0);
+    $("footer").textContent = "模型 " + j.model; $("sep").hidden = false;
   }).catch(function () {});
 })();
 </script>
