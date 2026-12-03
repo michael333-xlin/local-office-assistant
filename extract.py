@@ -151,18 +151,33 @@ def extract_xlsx(data):
 
 
 # ---------------------------------------------------------------- PDF
-def extract_pdf(data):
+def pdf_pages(data):
+    """逐页提取 PDF 文字，返回 [页面文字, ...]。"""
     try:
         from pypdf import PdfReader  # 随仓库附带于 vendor/pypdf
     except ImportError:
         raise ExtractError("无法加载 PDF 读取组件，请确认仓库中的 vendor/ 目录完整")
     try:
         reader = PdfReader(io.BytesIO(data))
-        text = "\n".join((page.extract_text() or "") for page in reader.pages)
+        if reader.is_encrypted:
+            try:
+                reader.decrypt("")
+            except Exception:  # noqa: BLE001
+                raise ExtractError("PDF 已加密，请先解除密码保护后再上传")
+        return [(page.extract_text() or "") for page in reader.pages]
+    except ExtractError:
+        raise
     except Exception:  # noqa: BLE001
         raise ExtractError("无法读取该 PDF 文件")
+
+
+SCANNED_MSG = "PDF 中没有可提取的文字，可能是扫描件或图片。请使用文字版 PDF 或 Word，或先用 OCR 软件转换"
+
+
+def extract_pdf(data):
+    text = "\n".join(pdf_pages(data))
     if len(text.strip()) < 20:
-        raise ExtractError("PDF 中没有可提取的文字（可能是扫描件），请上传文字版")
+        raise ExtractError(SCANNED_MSG)
     return text
 
 
@@ -190,6 +205,24 @@ def extract_text(filename, data):
     if not text:
         raise ExtractError("文件中没有读取到文字")
     return text
+
+
+def _clean(text):
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def extract_pages(filename, data):
+    """规格书要点提取用：PDF 按页返回 [(页码, 文字)]，其他格式返回 [(None, 全文)]。
+    同时返回没有文字的页数（多为扫描页或图片页）。"""
+    if filename.lower().endswith(".pdf"):
+        pages = [_clean(t) for t in pdf_pages(data)]
+        if sum(len(t) for t in pages) < 20:
+            raise ExtractError(SCANNED_MSG)
+        empty = [i + 1 for i, t in enumerate(pages) if len(t) < 5]
+        return [(i + 1, t) for i, t in enumerate(pages) if len(t) >= 5], empty
+    return [(None, extract_text(filename, data))], []
 
 
 def table_rows(filename, data):

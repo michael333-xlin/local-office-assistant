@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-公司资料库：术语表 + 参考文档（规章制度、产品规格书等）+ 全局翻译要求。
+公司资料库：术语表 + 参考文档（规章制度、产品规格书等）+ Skill（预设回复/引导）+ 全局要求。
 
 说明：这里不会“训练”或修改模型本身。每次翻译时，程序从资料库里
   1) 找出原文中出现的术语，要求模型按对照表翻译；
@@ -80,12 +80,15 @@ class KnowledgeBase:
     def __init__(self, data_dir, chunk_size=500):
         self.dir = data_dir
         self.docs_dir = os.path.join(data_dir, "docs")
+        self.files_dir = os.path.join(data_dir, "files")  # 上传的原始文件，供员工查看（仅限允许显示来源的文档）
         os.makedirs(self.docs_dir, exist_ok=True)
+        os.makedirs(self.files_dir, exist_ok=True)
         self.chunk_size = chunk_size
         self.lock = threading.RLock()
         self.glossary = _read_json(os.path.join(data_dir, "glossary.json"), [])
         self.docs = _read_json(os.path.join(data_dir, "docs.json"), [])
         self.settings = _read_json(os.path.join(data_dir, "settings.json"), {"instructions": ""})
+        self.skills = _read_json(os.path.join(data_dir, "skills.json"), [])
         self._build_index()
 
     # ------------------------------------------------------------ 保存
@@ -205,12 +208,19 @@ class KnowledgeBase:
         return forms
 
     # ------------------------------------------------------------ 参考文档
-    def add_doc(self, name, text):
+    def add_doc(self, name, text, show_source=True, raw=None):
         doc_id = uuid.uuid4().hex[:12]
         with open(os.path.join(self.docs_dir, doc_id + ".txt"), "w", encoding="utf-8") as f:
             f.write(text)
+        ext = os.path.splitext(name)[1].lower()
+        has_file = False
+        if raw is not None and re.match(r"^\.[a-z0-9]{1,5}$", ext or ""):
+            with open(os.path.join(self.files_dir, doc_id + ext), "wb") as f:
+                f.write(raw)
+            has_file = True
         meta = {"id": doc_id, "name": name, "chars": len(text),
-                "uploaded": time.strftime("%Y-%m-%d %H:%M"), "enabled": True}
+                "uploaded": time.strftime("%Y-%m-%d %H:%M"), "enabled": True,
+                "show_source": bool(show_source), "has_file": has_file}
         with self.lock:
             self.docs.append(meta)
             self._save_docs()
@@ -219,19 +229,49 @@ class KnowledgeBase:
 
     def delete_doc(self, doc_id):
         with self.lock:
+            target = [d for d in self.docs if d["id"] == doc_id]
             self.docs = [d for d in self.docs if d["id"] != doc_id]
             self._save_docs()
-            try:
-                os.remove(os.path.join(self.docs_dir, doc_id + ".txt"))
-            except OSError:
-                pass
+            paths = [os.path.join(self.docs_dir, doc_id + ".txt")]
+            for d in target:
+                paths.append(self._file_path(d))
+            for p in paths:
+                try:
+                    if p:
+                        os.remove(p)
+                except OSError:
+                    pass
             self._build_index()
+
+    def _file_path(self, d):
+        ext = os.path.splitext(d.get("name", ""))[1].lower()
+        if not d.get("has_file") or not re.match(r"^\.[a-z0-9]{1,5}$", ext or ""):
+            return None
+        return os.path.join(self.files_dir, d["id"] + ext)
+
+    def public_doc(self, doc_id):
+        """员工查看原文件：只允许已启用且“显示来源”的文档。返回 (文档信息, 原文件路径或 None)。"""
+        with self.lock:
+            for d in self.docs:
+                if d["id"] == doc_id and d.get("enabled", True) and d.get("show_source", True):
+                    p = self._file_path(d)
+                    return dict(d), (p if p and os.path.exists(p) else None)
+        return None, None
 
     def set_doc_enabled(self, doc_id, enabled):
         with self.lock:
             for d in self.docs:
                 if d["id"] == doc_id:
                     d["enabled"] = bool(enabled)
+            self._save_docs()
+            self._build_index()
+
+    def set_doc_show_source(self, doc_id, show):
+        """是否在 AI 助手的回答中向员工显示这份文档为参考来源（不影响 AI 使用它回答）。"""
+        with self.lock:
+            for d in self.docs:
+                if d["id"] == doc_id:
+                    d["show_source"] = bool(show)
             self._save_docs()
             self._build_index()
 
@@ -250,7 +290,8 @@ class KnowledgeBase:
                 continue
             for c in split_chunks(text, self.chunk_size):
                 tf = Counter(tokenize(c))
-                chunks.append({"doc": d["name"], "text": c, "tf": tf, "len": sum(tf.values()) or 1})
+                chunks.append({"doc": d["name"], "doc_id": d["id"], "text": c, "tf": tf, "len": sum(tf.values()) or 1,
+                               "show": d.get("show_source", True)})
         df = Counter()
         for c in chunks:
             df.update(c["tf"].keys())
@@ -289,7 +330,8 @@ class KnowledgeBase:
                 break
             if used + len(c["text"]) > max_chars and out:
                 break
-            out.append({"doc": c["doc"], "text": c["text"], "score": round(s, 1)})
+            out.append({"doc": c["doc"], "doc_id": c["doc_id"], "text": c["text"], "score": round(s, 1),
+                        "show": c["show"]})
             used += len(c["text"])
         return out
 
@@ -305,9 +347,82 @@ class KnowledgeBase:
         for c in chunks:
             if used + len(c["text"]) > max_chars:
                 break
-            out.append({"doc": c["doc"], "text": c["text"], "score": 0})
+            out.append({"doc": c["doc"], "doc_id": c["doc_id"], "text": c["text"], "score": 0, "show": c["show"]})
             used += len(c["text"])
         return out
+
+
+    # ------------------------------------------------------------ Skill
+    # 管理员预设的处理方式：命中触发词时，
+    #   template：AI 助手直接用预设模板回复；邮件生成时按模板格式撰写
+    #   guide：   把引导说明加给 AI，让它按要求生成
+    def _save_skills(self):
+        _atomic_write(os.path.join(self.dir, "skills.json"), self.skills)
+
+    @staticmethod
+    def _split_triggers(raw):
+        if isinstance(raw, list):
+            raw = "\n".join(str(x) for x in raw)
+        items = [t.strip() for t in re.split(r"[\n,，、;；]+", str(raw or "")) if t.strip()]
+        out = []
+        for t in items:
+            if t not in out:
+                out.append(t[:60])
+        return out[:30]
+
+    def skill_save(self, data):
+        name = str(data.get("name", "")).strip()[:60]
+        triggers = self._split_triggers(data.get("triggers"))
+        kind = data.get("kind") if data.get("kind") in ("template", "guide") else "guide"
+        scope = data.get("scope") if data.get("scope") in ("chat", "mail") else "chat"
+        content = str(data.get("content", "")).strip()[:4000]
+        if not name:
+            raise ValueError("请填写名称")
+        if not triggers:
+            raise ValueError("请至少填写一个触发词")
+        if not content:
+            raise ValueError("请填写模板或引导说明")
+        with self.lock:
+            sid = str(data.get("id") or "")
+            for s in self.skills:
+                if s["id"] == sid:
+                    s.update(name=name, triggers=triggers, kind=kind, scope=scope, content=content,
+                             updated=time.strftime("%Y-%m-%d %H:%M"))
+                    self._save_skills()
+                    return dict(s)
+            s = {"id": uuid.uuid4().hex[:10], "name": name, "triggers": triggers, "kind": kind, "scope": scope,
+                 "content": content, "enabled": True, "hits": 0, "updated": time.strftime("%Y-%m-%d %H:%M")}
+            self.skills.append(s)
+            self._save_skills()
+            return dict(s)
+
+    def skill_delete(self, sid):
+        with self.lock:
+            self.skills = [s for s in self.skills if s["id"] != sid]
+            self._save_skills()
+
+    def skill_enable(self, sid, enabled):
+        with self.lock:
+            for s in self.skills:
+                if s["id"] == sid:
+                    s["enabled"] = bool(enabled)
+            self._save_skills()
+
+    def match_skill(self, text, scope, count=True):
+        """返回命中的 Skill（触发词出现在文本中，取最长的触发词），没有则返回 None。"""
+        low = text.lower()
+        best, best_len = None, 0
+        with self.lock:
+            for s in self.skills:
+                if not s.get("enabled", True) or s.get("scope", "chat") != scope:
+                    continue
+                for t in s.get("triggers", []):
+                    if t and t.lower() in low and len(t) > best_len:
+                        best, best_len = s, len(t)
+            if best is not None and count:
+                best["hits"] = best.get("hits", 0) + 1
+                self._save_skills()
+            return dict(best) if best is not None else None
 
     # ------------------------------------------------------------ 全局要求
     def set_setting(self, key, text):
@@ -319,6 +434,6 @@ class KnowledgeBase:
         with self.lock:
             return {"terms": len(self.glossary), "docs": len(self.docs),
                     "docs_enabled": sum(1 for d in self.docs if d.get("enabled", True)),
-                    "chunks": len(self.chunks),
+                    "chunks": len(self.chunks), "skills": len(self.skills),
                     "has_instructions": bool(self.settings.get("instructions")),
                     "has_company_info": bool(self.settings.get("company_info"))}
