@@ -29,6 +29,8 @@ from vectors import Embedder
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 CONFIG_PATH = os.environ.get("MAIL_TRANSLATOR_CONFIG", os.path.join(BASE_DIR, "config.json"))
+# 本机私有配置（如管理密码），已加入 .gitignore，不会提交；其中的项覆盖 config.json
+LOCAL_CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(CONFIG_PATH)), "config.local.json")
 
 DEFAULT_CONFIG = {
     "ollama_url": "http://127.0.0.1:11434",
@@ -75,6 +77,9 @@ def load_config():
     cfg = dict(DEFAULT_CONFIG)
     if os.path.exists(CONFIG_PATH):
         with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+            cfg.update(json.load(f))
+    if os.path.exists(LOCAL_CONFIG_PATH):
+        with open(LOCAL_CONFIG_PATH, "r", encoding="utf-8") as f:
             cfg.update(json.load(f))
     # 环境变量可覆盖配置文件，方便运维
     if os.environ.get("OLLAMA_URL"):

@@ -93,6 +93,14 @@ Main settings in `config.json` (can be overridden by environment variables) · �
 
 See `config.json` for retrieval and context settings · 检索与上下文等其他配置见 `config.json`。
 
+Private settings such as `admin_password` can go in `config.local.json` (git-ignored), which overrides `config.json`:
+
+管理密码等私有配置可写在 `config.local.json`（已在 .gitignore 中，不会提交），其中的项会覆盖 `config.json`：
+
+```json
+{ "admin_password": "your-password" }
+```
+
 ## Roadmap · 路线图
 
 - [x] v0.1 Email translation · 邮件翻译
