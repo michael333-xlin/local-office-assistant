@@ -64,7 +64,8 @@ Instead of fine-tuning, each request is enriched with relevant passages from com
 Requirements · 环境要求: Python 3.8+, Ollama. PDF support is bundled in `vendor/` · PDF 读取组件已随仓库附带（`vendor/`）。
 
 ```bash
-ollama pull qwen3:4b-instruct
+ollama pull qwen3:14b     # 16 GB+ RAM; smaller machines: qwen3:4b-instruct · 内存较小可用 qwen3:4b-instruct
+ollama pull bge-m3        # optional, for vector search · 可选，向量检索用
 git clone https://github.com/<your-account>/local-office-assistant.git
 cd local-office-assistant
 # edit config.json: set admin_password · 修改 config.json 中的管理密码
@@ -82,7 +83,10 @@ Main settings in `config.json` (can be overridden by environment variables) · �
 | Key · 配置项 | Default · 默认 | Description · 说明 |
 |---|---|---|
 | `ollama_url` | `http://127.0.0.1:11434` | Ollama address · Ollama 地址 |
-| `model` | `qwen3:4b-instruct` | Model name · 模型名称 |
+| `model` | `qwen3:14b` | Model name · 模型名称 |
+| `think` | `false` | Thinking output of hybrid models such as Qwen3; `null` to omit · 混合推理模型的思考输出，`null` 为不传该参数 |
+| `title_model` | (empty) | Model for chat titles; empty uses `model` · 生成对话标题的模型，留空则用 `model` |
+| `embed_model` | `bge-m3` | Embedding model for vector search; empty for keyword-only · 向量检索的嵌入模型，留空则只用关键词检索 |
 | `listen_port` | `8080` | Web port · 网页端口 |
 | `admin_password` | `change-me` | Must be changed to enable admin · 修改后才能使用管理后台 |
 | `record_questions` | `true` | Save question text for feedback and unanswered questions · 保存反馈和未答问题的提问原文 |
