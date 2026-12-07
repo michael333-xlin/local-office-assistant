@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 助手 · 办公助手</title>
-<script>try { if (localStorage.getItem("oa_side_folded")) document.documentElement.classList.add("sb-folded"); } catch (e) {}</script>
+<title>AI 助手</title>
+<script>try { var d = document.documentElement, t = localStorage.getItem("oa_theme") || "light", f = localStorage.getItem("oa_fs");
+  if (localStorage.getItem("oa_side_folded")) d.classList.add("sb-folded");
+  if (t === "auto") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  d.setAttribute("data-theme", t); if (f && f !== "m") d.setAttribute("data-fs", f); } catch (e) {}</script>
 <link rel="stylesheet" href="ui.css">
 <link rel="expect" href="#main" blocking="render">
 <style>
