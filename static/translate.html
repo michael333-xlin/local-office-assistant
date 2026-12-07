@@ -3,177 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>邮件助手 · 内网办公助手</title>
+<title>邮件助手</title>
+<script>try { var d = document.documentElement, t = localStorage.getItem("oa_theme") || "light", f = localStorage.getItem("oa_fs");
+  if (localStorage.getItem("oa_side_folded")) d.classList.add("sb-folded");
+  if (t === "auto") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  d.setAttribute("data-theme", t); if (f && f !== "m") d.setAttribute("data-fs", f); } catch (e) {}</script>
+<link rel="stylesheet" href="ui.css">
+<link rel="expect" href="#main" blocking="render">
 <style>
-  :root {
-    --text: #1c1c1e; --muted: #6e6e73; --faint: #a1a1a6;
-    --glass: rgba(255,255,255,.58); --glass-hi: rgba(255,255,255,.78); --glass-line: rgba(255,255,255,.8);
-    --hair: rgba(60,60,67,.12); --fill: rgba(118,118,128,.12); --fill-2: rgba(118,118,128,.08);
-    --blue: #0a84ff; --indigo: #5e5ce6; --teal: #32ade6; --mint: #00c7be; --green: #30d158;
-    --orange: #ff9f0a; --pink: #ff375f; --purple: #bf5af2; --yellow: #ffd60a;
-    --g-blue: linear-gradient(135deg, #3ea0ff, #5e5ce6);
-    --g-mint: linear-gradient(135deg, #2fd4c4, #30b35a);
-    --g-sun: linear-gradient(135deg, #ffb340, #ff5e7a);
-    --g-violet: linear-gradient(135deg, #c77dff, #7b61ff);
-    --ok: #1f9d55; --err: #e5383b;
-    --r-xl: 26px; --r-lg: 20px; --r-md: 14px; --r-sm: 10px;
-    --shadow: 0 10px 30px rgba(40,60,120,.08), 0 1px 2px rgba(0,0,0,.04);
-    --shadow-hi: 0 18px 40px rgba(40,60,120,.14), 0 2px 6px rgba(0,0,0,.05);
-    --ease: cubic-bezier(.22,.8,.24,1);
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; }
-  body {
-    color: var(--text); font-size: 15px; line-height: 1.55; min-height: 100vh; background: #f4f6fb;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  button, input, textarea { font: inherit; color: inherit; }
-  a { color: inherit; }
-  ::selection { background: rgba(10,132,255,.2); }
-
-  /* 背景：柔和彩色光斑 */
-  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(160deg, #f6f9ff 0%, #fbf6ff 50%, #f2fbf8 100%); }
-  .bg i { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .55; animation: drift 26s var(--ease) infinite alternate; }
-  .bg i:nth-child(1) { width: 560px; height: 560px; background: #9cc9ff; top: -180px; left: -140px; }
-  .bg i:nth-child(2) { width: 460px; height: 460px; background: #ffc2dc; top: -60px; right: -120px; animation-delay: -6s; }
-  .bg i:nth-child(3) { width: 520px; height: 520px; background: #b5f0d8; bottom: -220px; left: 18%; animation-delay: -12s; }
-  .bg i:nth-child(4) { width: 380px; height: 380px; background: #ffe0ad; bottom: -80px; right: 6%; animation-delay: -18s; }
-  .bg i:nth-child(5) { width: 340px; height: 340px; background: #d6ccff; top: 38%; left: 46%; opacity: .4; animation-delay: -9s; }
-  @keyframes drift { to { transform: translate3d(50px, 36px, 0) scale(1.1); } }
-
-  .glass { background: var(--glass); -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%);
-    border: 1px solid var(--glass-line); box-shadow: var(--shadow); }
-
-  /* 顶栏 */
-  .topbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.5); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border-bottom: 1px solid var(--hair); }
-  .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 0 24px; min-height: 60px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; letter-spacing: .2px; text-decoration: none; white-space: nowrap; }
-  .logo { width: 30px; height: 30px; border-radius: 9px; background: var(--g-blue); display: grid; place-items: center; box-shadow: 0 4px 12px rgba(62,110,255,.35); }
-  .seg { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--fill); }
-  .seg a, .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 9px; font-size: 14px; color: var(--muted); text-decoration: none; cursor: pointer; white-space: nowrap; transition: background .3s var(--ease), color .3s var(--ease), box-shadow .3s var(--ease); }
-  .seg a:hover, .seg button:hover { color: var(--text); }
-  .seg a.active, .seg button.active { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-  .pill { margin-left: auto; display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); padding: 5px 12px; border-radius: 20px; background: var(--fill-2); white-space: nowrap; }
-  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); transition: background .4s; }
-  .pill.ok .dot { background: var(--green); box-shadow: 0 0 0 3px rgba(48,209,88,.18); }
-  .pill.err .dot { background: var(--pink); box-shadow: 0 0 0 3px rgba(255,55,95,.15); }
-
-  /* 按钮与输入 */
-  .btn { border: 0; background: var(--fill); color: var(--text); padding: 8px 16px; border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-    transition: transform .25s var(--ease), background .25s var(--ease), box-shadow .25s var(--ease), opacity .25s; }
-  .btn:hover:not(:disabled) { background: rgba(118,118,128,.18); }
-  .btn:active:not(:disabled) { transform: scale(.96); }
-  .btn.primary { background: var(--g-blue); color: #fff; font-weight: 600; box-shadow: 0 6px 18px rgba(62,110,255,.32); }
-  .btn.primary:hover:not(:disabled) { background: var(--g-blue); box-shadow: 0 8px 22px rgba(62,110,255,.42); filter: brightness(1.05); }
-  .btn.danger { color: var(--err); background: rgba(255,59,48,.09); }
-  .btn.danger:hover:not(:disabled) { background: rgba(255,59,48,.15); }
-  .btn.sm { padding: 4px 11px; font-size: 13px; border-radius: 9px; }
-  .btn:disabled { opacity: .4; cursor: not-allowed; }
-  .field { width: 100%; border: 1px solid var(--hair); background: rgba(255,255,255,.72); border-radius: 12px; padding: 9px 12px; outline: none;
-    transition: border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s; }
-  .field:focus { border-color: rgba(10,132,255,.6); box-shadow: 0 0 0 4px rgba(10,132,255,.14); background: #fff; }
-  .field::placeholder, textarea::placeholder { color: var(--faint); }
-
-  /* 进场动效 */
-  .rise { animation: rise .7s var(--ease) both; animation-delay: var(--d, 0s); }
-  @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.985); } }
-  .fade { animation: fade .45s var(--ease) both; }
-  @keyframes fade { from { opacity: 0; transform: translateY(6px); } }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-  [hidden] { display: none !important; }
-  @media (max-width: 640px) {
-    .topbar-inner { padding: 8px 16px; gap: 8px 12px; }
-    .topbar-inner > .seg { order: 3; width: 100%; justify-content: space-between; }
-    .topbar-inner > .seg a { flex: 1; text-align: center; padding: 6px 4px; font-size: 13px; }
-    .pill { order: 2; } .pill #pillText { display: none; }
-  }
-
-  main { max-width: 1240px; margin: 0 auto; padding: 22px 24px 28px; }
-  .modes { position: relative; display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 5px; border-radius: 16px; margin-bottom: 18px; }
-  .mode { border: 0; background: transparent; padding: 8px 16px; border-radius: 12px; font-size: 14.5px; cursor: pointer; color: var(--muted); display: inline-flex; align-items: center; gap: 8px;
-    transition: background .35s var(--ease), color .35s var(--ease), box-shadow .35s var(--ease), transform .25s var(--ease); }
-  .mode:hover { color: var(--text); }
-  .mode:active { transform: scale(.96); }
-  .mode .mdot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); opacity: .55; transition: opacity .3s, transform .3s var(--ease); }
-  .mode.active { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 3px 10px rgba(0,0,0,.08); }
-  .mode.active .mdot { opacity: 1; transform: scale(1.25); }
-  .mode { padding: 9px 22px; font-size: 15px; }
-  .mode:nth-child(1) { --c: var(--blue); } .mode:nth-child(2) { --c: var(--purple); }
-  .panel-head .seg { margin-left: auto; padding: 2px; border-radius: 10px; }
-  .panel-head .seg button { padding: 4px 12px; font-size: 13px; border-radius: 8px; }
-  .form { padding: 6px 20px 14px; display: flex; flex-direction: column; gap: 10px; min-height: 450px; }
+  .ph .seg button { padding: 7px 20px; font-size: 14px; }
+  .panel-head .seg { margin-left: auto; }
+  .panel-head .seg button { padding: 4px 13px; font-size: 13px; }
+  .form { padding: 4px 20px 14px; display: flex; flex-direction: column; gap: 12px; min-height: 450px; }
   .form .trio { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px; }
   @media (max-width: 640px) { .form .trio { grid-template-columns: 1fr; } }
-  .form label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+  .form label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; }
   .form label i { font-style: normal; color: var(--faint); margin-left: 4px; }
-  .form textarea { height: 150px; padding: 9px 12px; font-size: 15px; line-height: 1.65; resize: vertical; border: 1px solid var(--hair); background: rgba(255,255,255,.72); border-radius: 12px;
-    transition: border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s; }
-  .form textarea:focus { border-color: rgba(10,132,255,.6); box-shadow: 0 0 0 4px rgba(10,132,255,.14); background: #fff; }
+  .form textarea { height: 150px; padding: 10px 14px; font-size: 15px; line-height: 1.65; resize: vertical; border: 0; background: #fff; box-shadow: inset 0 0 0 1px var(--hair); border-radius: 12px; transition: box-shadow .2s; }
+  .form textarea:focus { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
   .form .grow { flex: 1; display: flex; flex-direction: column; }
   .form .grow textarea { flex: 1; min-height: 130px; }
+  #viewT, #viewC { animation: fade .35s var(--ease) both; }
 
-  .work { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
-  @media (max-width: 900px) { .work { grid-template-columns: 1fr; } }
+  .work { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { .work { grid-template-columns: 1fr; } }
   .panel { border-radius: var(--r-xl); display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
-  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 20px 6px; }
-  .panel-head h2 { margin: 0; font-size: 15px; font-weight: 650; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 20px 6px; min-height: 52px; }
+  .panel-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
   .panel-head .meta { font-size: 12.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
   textarea, .output { width: 100%; height: 440px; padding: 8px 20px 16px; border: 0; font: inherit; font-size: 15.5px; line-height: 1.75; color: var(--text); background: transparent; }
   textarea { resize: vertical; outline: none; }
   .output { white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; }
   .output.placeholder { color: var(--faint); }
   .output.error { color: var(--err); }
-  .panel-foot { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--hair); flex-wrap: wrap; }
+  .panel-foot { display: flex; align-items: center; gap: 8px; padding: 12px 14px 14px 20px; flex-wrap: wrap; }
   .spacer { flex: 1; }
-  .kbd { font-size: 11.5px; opacity: .75; font-weight: 500; margin-left: 2px; }
+  .kbd { font-size: 11.5px; opacity: .7; font-weight: 400; margin-left: 2px; }
   .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
   .switch input { appearance: none; -webkit-appearance: none; width: 38px; height: 23px; border-radius: 12px; background: rgba(120,120,128,.24); position: relative; cursor: pointer; margin: 0; transition: background .3s var(--ease); }
   .switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 19px; height: 19px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.18); transition: transform .35s var(--ease); }
   .switch input:checked { background: var(--green); }
   .switch input:checked::after { transform: translateX(15px); }
-  .lang { padding: 2px; border-radius: 10px; }
-  .lang button { padding: 4px 11px; font-size: 13px; border-radius: 8px; }
+  .lang button { padding: 4px 12px; font-size: 13px; }
   .status { font-size: 13px; color: var(--muted); transition: color .3s; }
   .status.ok { color: var(--ok); }
-  .refs { border-top: 1px solid var(--hair); padding: 12px 20px 16px; background: rgba(255,255,255,.35); animation: fade .45s var(--ease) both; }
-  .refs h3 { margin: 0 0 8px; font-size: 12px; color: var(--faint); font-weight: 600; letter-spacing: .3px; }
+  .refs { margin: 0 14px 14px; padding: 12px 14px; border-radius: 14px; background: #fff; animation: fade .4s var(--ease) both; }
+  .refs h3 { margin: 0 0 8px; font-size: 12px; color: var(--faint); font-weight: 600; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .chip { font-size: 12.5px; padding: 3px 10px; border-radius: 10px; background: rgba(0,199,190,.12); color: #0a7f78; }
-  .chip:nth-child(3n+2) { background: rgba(10,132,255,.11); color: #0a64c2; }
-  .chip:nth-child(3n) { background: rgba(191,90,242,.12); color: #8a3bb8; }
-  .chip i { font-style: normal; opacity: .5; margin: 0 4px; }
+  .chip { font-size: 12.5px; padding: 3px 10px; border-radius: 980px; background: var(--surface); color: var(--text); }
+  .chip i { font-style: normal; opacity: .45; margin: 0 4px; }
   details { font-size: 13px; margin-top: 4px; }
-  details summary { cursor: pointer; color: var(--blue); }
-  details pre { white-space: pre-wrap; font: inherit; color: var(--muted); background: rgba(118,118,128,.07); border-radius: 12px; padding: 10px 12px; margin: 6px 0 0; max-height: 180px; overflow: auto; }
+  details summary { cursor: pointer; color: var(--accent-ink); }
+  details pre { white-space: pre-wrap; font: inherit; color: var(--muted); background: var(--surface); border-radius: 10px; padding: 10px 12px; margin: 6px 0 0; max-height: 180px; overflow: auto; }
   .muted { color: var(--faint); font-size: 12.5px; margin-top: 4px; }
-  footer { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--faint); padding: 0 24px 22px; }
-  @media (max-width: 640px) { main { padding: 16px; } .modes { display: flex; } textarea, .output { height: 300px; } }
+  @media (max-width: 640px) { textarea, .output { height: 300px; } }
 </style>
 </head>
-<body>
-<div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<header class="topbar"><div class="topbar-inner"><a class="brand" href="./"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span>内网办公助手</a><nav class="seg"><a href="./">首页</a><a href="chat">AI 助手</a><a href="translate" class="active">邮件助手</a><a href="spec">规格书</a><a href="admin">资料库</a></nav><div class="pill" id="pill"><span class="dot"></span><span id="pillText">检查中…</span></div></div></header>
-<main>
-  <div class="modes glass rise" id="tabs">
-    <button class="mode active" data-tab="translate" title="中文译成英文，外文译成中文"><i class="mdot"></i>自动翻译</button>
-    <button class="mode" data-tab="compose" title="按要求写新邮件或回复客户来信"><i class="mdot"></i>邮件生成</button>
+<body data-page="translate">
+<div class="shell">
+<aside class="sb" id="sb"></aside>
+<div class="main" id="main"><div class="page"><div class="page-in">
+  <div class="ph">
+    <h1>邮件助手</h1>
+    <div class="seg" id="tabs">
+      <button class="mode active" data-tab="translate" title="中文译成英文，外文译成中文">翻译</button>
+      <button class="mode" data-tab="compose" title="写新邮件或回复客户来信">写邮件</button>
+    </div>
   </div>
   <div class="work">
-    <section class="panel glass rise" style="--d:.06s">
+    <section class="panel glass rise">
       <div id="viewT">
         <div class="panel-head"><h2>原文</h2><span class="meta" id="count">0 字</span></div>
-        <textarea id="input" spellcheck="false" placeholder="粘贴中文或英文邮件，系统自动判断翻译方向…"></textarea>
+        <textarea id="input" spellcheck="false" placeholder="粘贴邮件，自动判断中英方向"></textarea>
       </div>
       <div id="viewC" hidden>
-        <div class="panel-head"><h2>邮件生成</h2><div class="seg" id="kindSeg"><button data-k="new" class="active">写新邮件</button><button data-k="reply">回复客户邮件</button></div></div>
+        <div class="panel-head"><h2>写邮件</h2><div class="seg" id="kindSeg"><button data-k="new" class="active">新邮件</button><button data-k="reply">回复来信</button></div></div>
         <div class="form">
           <div class="trio">
             <div><label>我的姓名<i>可选</i></label><input class="field" id="sName" autocomplete="off"></div>
             <div><label>我的职位<i>可选</i></label><input class="field" id="sTitle" autocomplete="off"></div>
-            <div><label>客户信息<i>可选</i></label><input class="field" id="cust" placeholder="姓名、公司" autocomplete="off"></div>
+            <div><label>客户<i>可选</i></label><input class="field" id="cust" placeholder="姓名、公司" autocomplete="off"></div>
           </div>
-          <div id="replyBox" hidden><label>客户来信</label><textarea id="replyTo" spellcheck="false" placeholder="粘贴收到的客户邮件…"></textarea></div>
+          <div id="replyBox" hidden><label>客户来信</label><textarea id="replyTo" spellcheck="false" placeholder="粘贴客户邮件"></textarea></div>
           <div class="grow"><label id="pointsL">写作要求</label><textarea id="points" spellcheck="false"></textarea></div>
         </div>
       </div>
@@ -187,9 +98,9 @@
         <button class="btn primary" id="runBtn">开始<span class="kbd">Ctrl+Enter</span></button>
       </div>
     </section>
-    <section class="panel glass rise" style="--d:.12s">
+    <section class="panel glass rise" style="--d:.06s">
       <div class="panel-head"><h2 id="outTitle">结果</h2><span class="meta" id="elapsed"></span></div>
-      <div class="output placeholder" id="output">结果会显示在这里</div>
+      <div class="output placeholder" id="output"></div>
       <div class="panel-foot">
         <span class="status" id="status"></span>
         <span class="spacer"></span>
@@ -199,9 +110,9 @@
       <div class="refs" id="refs" hidden><h3>参考</h3><div id="refsBody"></div></div>
     </section>
   </div>
-</main>
-<footer><span style="display:inline-flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> 数据仅在内网处理 · 重要内容请人工核对</span><span>·</span><span id="footer"></span></footer>
-
+</div></div></div>
+</div>
+<script src="ui.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -255,7 +166,9 @@
   $("sumOn").onchange = renderLang;
 
   function setStatus(msg, cls) { statusEl.textContent = msg || ""; statusEl.className = "status" + (cls ? " " + cls : ""); }
-  function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+  // 转义 HTML 特殊字符（含引号，放进属性值里也安全）。模型输出、文档内容、文件名、导入数据等外来内容拼进 HTML 前都要经过这里
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ESC_MAP[c]; }); }
+  var ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
   function updateCount() {
     var n = input.value.length, over = n > maxChars;
@@ -374,7 +287,7 @@
   $("clearBtn").onclick = function () {
     if (tab === "compose") { $("points").value = ""; $("replyTo").value = ""; $("cust").value = ""; } else input.value = "";
     resultText = ""; updateCount(); setBusy(false); $("refs").hidden = true;
-    showOutput("结果会显示在这里", "placeholder"); $("outTitle").textContent = "结果";
+    showOutput("", "placeholder"); $("outTitle").textContent = "结果";
     $("elapsed").textContent = ""; setStatus(""); (tab === "compose" ? $("points") : input).focus();
   };
   copyBtn.onclick = copyResult;
@@ -391,16 +304,9 @@
 
   fetch("api/modes").then(function (r) { return r.json(); }).then(function (j) {
     maxChars = j.max_input_chars || maxChars;
-    $("footer").textContent = j.model;
     updateCount();
   }).catch(function () { showOutput("无法连接到服务，请检查网络或联系 IT", "error"); });
 
-  fetch("api/health").then(function (r) { return r.json(); }).then(function (j) {
-    var p = $("pill");
-    if (j.ollama && j.model_found) { p.className = "pill ok"; $("pillText").textContent = "AI 服务正常"; }
-    else if (j.ollama) { p.className = "pill err"; $("pillText").textContent = "未找到模型，请联系 IT"; }
-    else { p.className = "pill err"; $("pillText").textContent = "AI 服务未启动"; }
-  }).catch(function () { $("pill").className = "pill err"; $("pillText").textContent = "无法连接服务"; });
 
   renderView(); (tab === "compose" ? $("points") : input).focus();
 })();
