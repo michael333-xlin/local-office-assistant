@@ -114,6 +114,7 @@ Private settings such as `admin_password` can go in `config.local.json` (git-ign
   - [x] Memory (phase 1): manual edit, explicit "remember", source shown, pause switches · 记忆第一期：手动增删改、明说时记住、标注来源、暂停开关
   - [x] Memory (phase 2): background suggestions, merged reminder bubble, to-confirm list · 记忆第二期：后台提炼候选、合并提醒气泡、待确认列表（阈值见 `config.json` 的 `memory_remind_*`）
   - [x] Private settings in git-ignored `config.local.json` · 私有配置放在不提交的 `config.local.json`
+  - [x] Safe rendering: all untrusted content escaped, including inside HTML attributes · 安全渲染：所有外来内容一律转义（包括放进 HTML 属性的内容）
   - [ ] Article-level chunking · 按条款切片
   - [ ] Retrieval evaluation set (keyword vs hybrid) · 检索评测题库（关键词与混合检索对比）
   - [ ] Optional deep-thinking toggle · 可选的深度思考开关
@@ -122,9 +123,9 @@ Private settings such as `admin_password` can go in `config.local.json` (git-ign
 
 ## Security · 安全
 
-Deploy on the intranet only. The server log never contains chat or email content, and files sent to the spec extractor are not stored. To help admins improve the knowledge base, rated answers and unanswered questions are saved with the question text in `data/`; set `record_questions` to `false` to turn this off, or clear the records in the admin console. Uploaded documents, including original files, are stored in `data/`; restrict access and back it up. Employees can open original files only for documents whose sources are shown. Files uploaded in the AI assistant are read for text only and not stored; chat history is kept only in each employee's browser. AI answers may be wrong; verify important details.
+Deploy on the intranet only. The server log never contains chat or email content, and files sent to the spec extractor are not stored. To help admins improve the knowledge base, rated answers and unanswered questions are saved with the question text in `data/`; set `record_questions` to `false` to turn this off, or clear the records in the admin console. Uploaded documents, including original files, are stored in `data/`; restrict access and back it up. Employees can open original files only for documents whose sources are shown. Files uploaded in the AI assistant are read for text only and not stored; chat history is kept only in each employee's browser. Model output, document text, file names and imported data are always escaped before being shown, so HTML or scripts hidden in a document, email or specification are displayed as plain text and never run in the browser. AI answers may be wrong; verify important details.
 
-仅在内网部署。运行日志不记录对话和邮件内容，规格书要点上传的文件不会保存。为便于管理员补充资料，员工评价过的回答和未答出的问题会连同提问原文保存在 `data/`，可将 `record_questions` 设为 `false` 关闭，也可在后台随时清空。上传的资料（含原文件）保存在 `data/` 目录，请控制权限并定期备份。只有设置为显示来源的文档，员工才能打开原文件。AI 助手中上传的文件只提取文字，不会保存；对话记录和记忆只保存在员工自己的浏览器中，记忆只在提问时随请求临时使用，服务器不保存、日志不记录；自动提炼只把员工本轮的话发给本机模型，结果直接返回浏览器，服务器同样不保存。AI 回答可能有误，重要信息请人工核对。
+仅在内网部署。运行日志不记录对话和邮件内容，规格书要点上传的文件不会保存。为便于管理员补充资料，员工评价过的回答和未答出的问题会连同提问原文保存在 `data/`，可将 `record_questions` 设为 `false` 关闭，也可在后台随时清空。上传的资料（含原文件）保存在 `data/` 目录，请控制权限并定期备份。只有设置为显示来源的文档，员工才能打开原文件。AI 助手中上传的文件只提取文字，不会保存；对话记录和记忆只保存在员工自己的浏览器中，记忆只在提问时随请求临时使用，服务器不保存、日志不记录；自动提炼只把员工本轮的话发给本机模型，结果直接返回浏览器，服务器同样不保存。模型输出、文档内容、文件名和导入的数据在显示前一律转义，资料、邮件或规格书里夹带的 HTML 或脚本只会显示为普通文字，不会在浏览器中执行。AI 回答可能有误，重要信息请人工核对。
 
 ## License · 许可证
 
