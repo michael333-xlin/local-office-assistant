@@ -82,6 +82,23 @@
   .content code.ic { font: .9em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--fill); padding: 1px 5px; border-radius: 6px; }
   .stats { margin-left: auto; font-size: 12px; color: var(--faint); white-space: nowrap; }
   @media (max-width: 640px) { .tools { flex-wrap: wrap; } .stats { margin-left: 0; width: 100%; } }
+  /* 记忆：回答下方的一行小字 */
+  .memo { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0; margin-top: 10px; font-size: 12.5px; color: var(--faint); animation: fade .35s var(--ease) both; }
+  .memo svg { flex: none; align-self: center; margin-right: 5px; color: var(--mist-lilac); }
+  .memo a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--hair); transition: color .2s, border-color .2s; }
+  .memo a:hover { color: var(--accent-ink); border-color: currentColor; }
+  .memo .mt { color: var(--muted); overflow-wrap: anywhere; }
+  .memo button, .memo .mt + span { margin-left: 10px; }
+  .memo button { border: 0; background: none; padding: 0; font-size: 12.5px; color: var(--accent-ink); cursor: pointer; }
+  .memo button:hover { text-decoration: underline; }
+  .memo.off .mt { text-decoration: line-through; }
+  .memsw { flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; display: grid; place-items: center; background: transparent; color: var(--mist-lilac); cursor: pointer;
+    transition: background .2s, color .2s, transform .2s var(--ease); }
+  .memsw:hover { background: var(--fill); }
+  .memsw:active { transform: scale(.88); }
+  .memsw .sl { opacity: 0; transition: opacity .2s; }
+  .memsw.off { color: var(--faint); }
+  .memsw.off .sl { opacity: 1; }
   .fbt { font-size: 12px; color: var(--faint); margin-left: 4px; opacity: 0; transition: opacity .3s var(--ease); }
   .fbt.show { opacity: 1; }
 
@@ -158,6 +175,7 @@
         <button class="attach" id="attachBtn" type="button" title="上传文件（PDF、Word、Excel、TXT）" aria-label="上传文件"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
         <input type="file" id="fileInput" multiple accept=".pdf,.docx,.xlsx,.txt,.md,.csv" hidden>
         <textarea id="input" rows="1" placeholder="问点什么…"></textarea>
+        <button class="memsw" id="memSw" type="button" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/><path class="sl" d="M4 4l16 16"/></svg></button>
         <button class="send" id="sendBtn" aria-label="发送"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </div>
       <div class="sugg" id="sugg">
@@ -171,6 +189,7 @@
 </div>
 </div>
 <script src="ui.js"></script>
+<script src="mem.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -230,6 +249,7 @@
     }
     if (!cur) {
       cur = { id: uid(), title: cleanTitle(history[0].content), pinned: false, created: Date.now(), updated: Date.now() };
+      if (noMem) cur.noMem = true;
       convs.push(cur); setCur(cur.id);
     }
     if (cur.count !== history.length) { cur.updated = Date.now(); cur.count = history.length; }
@@ -324,6 +344,7 @@
     cur = c; setCur(c ? c.id : null);
     history = c ? (c.messages || []).slice() : [];
     pending = []; drawPending();
+    noMem = !!(c && c.noMem); drawMemSw();
     showHistory(); drawList(); closeSide(); input.focus();
   }
 
@@ -338,7 +359,7 @@
       } else {
         var refs = (m.refs || []).filter(function (r) { return r.n; }), ok = {};
         refs.forEach(function (r) { ok[r.n] = true; });
-        lines.push("## AI", "", (m.content || "").replace(/\s?\[资料(\d+)\]/g, function (x, n) { return ok[n] ? " [" + n + "]" : ""; }), "");
+        lines.push("## AI", "", (m.content || "").replace(MEM_TAG, "").replace(/\s?\[资料(\d+)\]/g, function (x, n) { return ok[n] ? " [" + n + "]" : ""; }), "");
         if (refs.length) lines.push("来源：" + refs.map(function (r) { return "[" + r.n + "] " + r.doc; }).join("；"), "");
       }
     });
@@ -515,6 +536,7 @@
     h = h.replace(/`([^`\n]+)`/g, '<code class="ic">$1</code>');
     h = h.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>");
     h = h.replace(/^#{1,6}\s*(.+)$/gm, "<b>$1</b>");
+    h = h.replace(MEM_TAG, "");  // 记忆编号不显示在正文里，改为回答下方的一行小字
     // 只显示允许公开的来源编号，其余编号直接去掉
     h = h.replace(/\s?\[资料(\d+)\]/g, function (m, n) {
       return ok[n] ? '<span class="cite" data-n="' + n + '" title="查看来源">' + n + "</span>" : "";
@@ -593,7 +615,7 @@
     var next = entry.rating === r ? 0 : r;
     fetch("api/feedback", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ qid: entry.qid, rating: next, question: entry.q || "", answer: text, skill: entry.skill || "",
+      body: JSON.stringify({ qid: entry.qid, rating: next, question: entry.q || "", answer: text.replace(MEM_TAG, ""), skill: entry.skill || "",
         sources: (refs || []).map(function (x) { return x.doc; }) })
     }).then(function (resp) {
       if (!resp.ok) throw new Error();
@@ -621,6 +643,7 @@
       } else {
         h += '<div class="nosrc">本次回答没有用到公司资料</div>';
       }
+      h += memoHtml(entry);
       h += '<div class="tools"><button data-copy>复制回答</button>';
       if (entry && entry.qid) {
         h += '<span class="fbs"><button class="fb' + (entry.rating === 1 ? " on" : "") + '" data-r="1" title="有帮助" aria-label="有帮助">' + UP +
@@ -632,8 +655,74 @@
       Array.prototype.forEach.call(extra.querySelectorAll(".fb"), function (b) {
         b.onclick = function () { rate(entry, text, refs, +b.dataset.r, extra); };
       });
+      var ub = extra.querySelector("[data-undo]");
+      if (ub) ub.onclick = function () {
+        OAMem.remove(entry.memSaved.id); entry.memSaved.undone = true; save();
+        var n = ub.closest(".memo"); n.classList.add("off"); ub.outerHTML = "<span>已撤销</span>";
+      };
     } else { extra.innerHTML = ""; }
   }
+
+  // ---------- 记忆 ----------
+  var MEM_TAG = /\s?\[记忆[\d、,，\s]+\]/g;
+  var MEM_ICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/></svg>';
+  function memoHtml(entry) {
+    if (!entry) return "";
+    var h = "";
+    if (entry.memUsed && entry.memUsed.length) {
+      h += '<div class="memo">' + MEM_ICO + "<span>参考了记忆：</span>" + entry.memUsed.map(function (m) {
+        return '<a href="memory#' + encodeURIComponent(m.id) + '" title="在记忆页查看">' + esc(m.text) + "</a>";
+      }).join("<span>、</span>") + "</div>";
+    }
+    if (entry.memSaved) {
+      h += '<div class="memo' + (entry.memSaved.undone ? " off" : "") + '">' + MEM_ICO + "<span>已记住：</span>" +
+        '<span class="mt">' + esc(entry.memSaved.text) + "</span>" + (entry.memSaved.undone ? "<span>已撤销</span>" : '<button type="button" data-undo>撤销</button>') + "</div>";
+    }
+    if (entry.memNote) h += '<div class="memo">' + MEM_ICO + "<span>" + esc(entry.memNote) + "</span></div>";
+    return h;
+  }
+  // 用到了哪几条记忆：以模型标注的 [记忆n] 为准；模型漏标时，记忆里的具体内容（名字、编号、连续 4 个字以上）
+  // 原样出现在回答里、而提问里没有的，也算用到。只做文字比对，不调用模型
+  function flat(t) { return String(t || "").toLowerCase().replace(/[^\w\u4e00-\u9fff]+/g, ""); }
+  function echoed(mem, answer, question) {
+    var a = flat(answer), q = flat(question), mt = flat(mem), i, w;
+    for (i = 0; i + 4 <= mt.length; i++) {
+      w = mt.slice(i, i + 4);
+      if (/^[\u4e00-\u9fff]{4}$/.test(w) && a.indexOf(w) >= 0 && q.indexOf(w) < 0) return true;
+    }
+    var words = String(mem).match(/[A-Za-z0-9][\w\-.]{2,}/g) || [];
+    return words.some(function (x) {
+      x = x.toLowerCase();
+      return !/^(the|and|for|you|with|that|this|please|always|answer|reply|english|chinese)$/.test(x) &&
+        answer.toLowerCase().indexOf(x) >= 0 && question.toLowerCase().indexOf(x) < 0;
+    }) || /[\u4e00-\u9fff]{2,3}\s*\/\s*/.test(mem) && mem.split("/").some(function (x) {
+      x = x.trim(); return x.length >= 2 && answer.indexOf(x) >= 0 && question.indexOf(x) < 0;
+    });
+  }
+  function usedMems(answer, sent, map, question) {
+    var seen = {}, out = [], m, re = /\[记忆([\d、,，\s]+)\]/g;
+    function push(x) { if (x && !seen[x.id]) { seen[x.id] = 1; out.push({ id: x.id, text: x.text }); } }
+    while ((m = re.exec(answer))) {
+      m[1].split(/[、,，\s]+/).forEach(function (n) { push(sent[map ? map[+n - 1] : +n - 1]); });
+    }
+    var plain = answer.replace(MEM_TAG, "");
+    (map || sent.map(function (x, i) { return i; })).forEach(function (i) { var x = sent[i]; if (x && echoed(x.text, plain, question)) push(x); });
+    return out;
+  }
+  // 当前对话是否使用记忆（输入框旁的开关）；总开关在记忆页
+  var noMem = false, memSw = $("memSw");
+  function drawMemSw() {
+    memSw.hidden = !OAMem.enabled();
+    memSw.classList.toggle("off", noMem);
+    memSw.title = noMem ? "本对话不使用记忆，点击开启" : "本对话使用记忆，点击关闭";
+    memSw.setAttribute("aria-label", memSw.title);
+    memSw.setAttribute("aria-pressed", noMem ? "false" : "true");
+  }
+  memSw.onclick = function () {
+    noMem = !noMem;
+    if (cur) { cur.noMem = noMem; persist(cur); }
+    drawMemSw(); input.focus();
+  };
 
   // 用时与 token 数：s.elapsed 为页面实际等待时间，其余来自 Ollama
   function statsHtml(s) {
@@ -660,7 +749,7 @@
   });
 
   function copy(text, btn, label, raw) {
-    var plain = raw ? text : text.replace(/\s?\[资料\d+\]/g, "");
+    var plain = raw ? text : text.replace(/\s?\[资料\d+\]/g, "").replace(MEM_TAG, "");
     var ok = function () { btn.textContent = "已复制"; setTimeout(function () { btn.textContent = label; }, 1500); };
     var fallback = function () {
       var ta = document.createElement("textarea"); ta.value = plain; ta.style.position = "fixed"; ta.style.opacity = "0";
@@ -696,6 +785,19 @@
     function restore() { if (files.length && !pending.length) { pending = files.slice(); drawPending(); } }
     input.value = ""; autosize();
     var el = addAi(), refs = [], raw = "", answer = "", entry = { role: "assistant", q: text, qid: "", skill: "", rating: 0 };
+    // 记忆：带入生效中的记忆；用户明说“记住…”时，回答完成后保存
+    var memOn = OAMem.enabled() && !noMem, wantSave = OAMem.intent(text), mems = memOn ? OAMem.pick() : [], memMap = null;
+    if (wantSave && !memOn) entry.memNote = OAMem.enabled() ? "本对话不使用记忆，没有记住这条" : "记忆已暂停，没有记住这条";
+    function finishMem() {
+      if (memOn && mems.length) {
+        entry.memUsed = usedMems(answer, mems, memMap, text);
+        OAMem.touch(entry.memUsed.map(function (m) { return m.id; }));
+      }
+      if (memOn && wantSave && cur) {
+        var saved = OAMem.add(wantSave, { kind: "chat", conv: cur.id, title: cur.title });
+        if (saved) entry.memSaved = { id: saved.id, text: saved.text };
+      }
+    }
     var started = Date.now(), myHist = history;  // 回答过程中切换了对话，则不再写回
     fillAi(el, "正在查找资料", null, "wait");
     toBottom(); setBusy(true);
@@ -703,7 +805,8 @@
 
     fetch("api/chat", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: history.slice(-40).map(function (m) { return { role: m.role, content: m.content }; }), files: convFiles() }),
+      body: JSON.stringify({ messages: history.slice(-40).map(function (m) { return { role: m.role, content: m.content }; }), files: convFiles(),
+        memories: mems.map(function (m) { return m.text; }), memory_off: !!entry.memNote }),
       signal: controller.signal
     }).then(function (resp) {
       if (!resp.ok) return resp.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.error || "服务出错（" + resp.status + "）"); });
@@ -712,6 +815,7 @@
         if (!line.trim()) return;
         var m = JSON.parse(line);
         if (m.refs) refs = m.refs;
+        if (m.mem) memMap = m.mem;
         if (m.qid) { entry.qid = m.qid; entry.skill = m.skill || ""; }
         if (m.error) throw new Error(m.error);
         if (m.done) entry.stats = m.stats || {};
@@ -736,13 +840,18 @@
       answer = answer.replace(/\s+$/, "") || "（没有生成回答，请重试）";
       entry.content = answer; entry.refs = refs;
       if (entry.stats) entry.stats.elapsed = (Date.now() - started) / 1000;
+      finishMem();
       fillAi(el, answer, refs, "done", entry);
       history.push(entry); save();
       autoTitle(cur);
     }).catch(function (e) {
       if (history !== myHist) return;
       if (e.name === "AbortError") {
-        if (answer) { fillAi(el, answer + "\n（已停止）", refs, "done"); history.push({ role: "assistant", content: answer, refs: refs }); save(); }
+        if (answer) {
+          finishMem();
+          var stopped = { role: "assistant", content: answer, refs: refs, memUsed: entry.memUsed, memSaved: entry.memSaved, memNote: entry.memNote };
+          fillAi(el, answer + "\n（已停止）", refs, "done", stopped); history.push(stopped); save();
+        }
         else { fillAi(el, "已停止", null, "error"); history.pop(); save(); restore(); }
         return;
       }
@@ -796,6 +905,8 @@
   function padScroll() { scrollEl.style.setProperty("--cpad", (compEl.offsetHeight + 12) + "px"); }
   if (window.ResizeObserver) new ResizeObserver(padScroll).observe(compEl); else padScroll();
 
+  drawMemSw();
+  window.addEventListener("pageshow", drawMemSw);
   input.focus();
 })();
 </script>

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>记忆 · 办公助手</title>
+<script>try { if (localStorage.getItem("oa_side_folded")) document.documentElement.classList.add("sb-folded"); } catch (e) {}</script>
+<link rel="stylesheet" href="ui.css">
+<link rel="expect" href="#main" blocking="render">
+<style>
+  .wrap { max-width: 760px; margin: 0 auto; }
+  .ph { margin-bottom: 8px; }
+  .sw { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); cursor: pointer; user-select: none; }
+  .sub { margin: 0 0 24px; font-size: 13.5px; color: var(--faint); }
+  .add { display: flex; align-items: flex-end; gap: 10px; padding: 10px; border-radius: var(--r-lg); margin-bottom: 22px; }
+  .add textarea { flex: 1; resize: none; min-height: 42px; max-height: 160px; line-height: 1.55; background: rgba(255,255,255,.55); }
+  .add .btn { height: 42px; }
+  .paused { margin: -8px 0 18px; padding: 10px 14px; border-radius: 14px; font-size: 13.5px; color: var(--muted); background: rgba(255,255,255,.4); box-shadow: var(--rim); animation: fade .3s var(--ease) both; }
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .mi { position: relative; padding: 14px 16px 12px; border-radius: var(--r-lg); animation: rise .5s var(--ease) both; animation-delay: var(--d, 0s);
+    transition: opacity .3s var(--ease), transform .3s var(--ease), box-shadow .4s; }
+  .mi.gone { opacity: 0; transform: scale(.98); }
+  .mi.flash { box-shadow: var(--rim), 0 0 0 2px var(--accent-soft), 0 0 0 1px var(--accent); }
+  .off .mi { opacity: .6; }
+  .mi .tx { font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .mi .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 12.5px; color: var(--faint); }
+  .mi .meta a { color: var(--muted); text-decoration: none; }
+  .mi .meta a:hover { color: var(--accent-ink); }
+  .mi .acts { margin-left: auto; display: flex; gap: 2px; opacity: 0; transition: opacity .2s; }
+  .mi:hover .acts, .mi:focus-within .acts { opacity: 1; }
+  @media (hover: none) { .mi .acts { opacity: 1; } }
+  .mi .acts button { border: 0; background: none; padding: 3px 8px; border-radius: 8px; font-size: 12.5px; color: var(--muted); cursor: pointer; transition: background .2s, color .2s; }
+  .mi .acts button:hover { background: var(--fill); color: var(--text); }
+  .mi .acts button.del:hover { color: var(--err); background: rgba(215,0,21,.07); }
+  .mi.editing .acts { display: none; }
+  .mi textarea { width: 100%; resize: none; line-height: 1.6; font-size: 15px; }
+  .mi .ed { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .empty { text-align: center; color: var(--faint); font-size: 14px; padding: 48px 0; }
+  .toast { position: fixed; left: 50%; bottom: 28px; z-index: 70; display: flex; align-items: center; gap: 14px; padding: 9px 10px 9px 18px; border-radius: 980px; font-size: 13.5px;
+    background: var(--lg-bg); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-shadow), 0 0 0 1px var(--lg-edge);
+    transform: translateX(-50%); animation: pop .3s var(--ease) both; }
+  .toast button { border: 0; background: none; color: var(--accent-ink); font-size: 13.5px; font-weight: 500; cursor: pointer; padding: 2px 8px; }
+</style>
+</head>
+<body data-page="memory">
+<div class="shell">
+<aside class="sb" id="sb"></aside>
+<div class="main" id="main"><div class="page"><div class="page-in"><div class="wrap" id="wrap">
+  <div class="ph">
+    <h1>记忆</h1><span class="grow"></span>
+    <label class="sw"><input type="checkbox" class="toggle" id="onSw" checked>启用</label>
+    <button type="button" class="btn sm" id="impBtn">导入</button>
+    <button type="button" class="btn sm" id="expBtn">导出</button>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+  </div>
+  <p class="sub">AI 助手回答时会参考这里的内容。在对话里说“记住……”或“以后都……”也会记到这里。只保存在本机浏览器。</p>
+  <div class="paused" id="paused" hidden>记忆已暂停：提问时不会带入，也不会记住新内容。</div>
+  <div class="add glass">
+    <textarea class="field" id="newText" rows="1" maxlength="200" placeholder="添加一条，例如：我在质检部，回答请先给结论"></textarea>
+    <button type="button" class="btn primary" id="addBtn">添加</button>
+  </div>
+  <div class="list" id="list"></div>
+</div></div></div></div>
+</div>
+<script src="ui.js"></script>
+<script src="mem.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var listEl = $("list"), titles = {}, editing = null, toastEl = null, toastTimer = 0;
+  function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function when(t) {
+    if (!t) return "";
+    var d = new Date(t), now = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+    var hm = p(d.getHours()) + ":" + p(d.getMinutes());
+    if (d.toDateString() === now.toDateString()) return "今天 " + hm;
+    return (d.getFullYear() === now.getFullYear() ? "" : d.getFullYear() + "年") + (d.getMonth() + 1) + "月" + d.getDate() + "日 " + hm;
+  }
+  function srcHtml(m) {
+    var s = m.source || {};
+    if (s.kind === "chat") {
+      var t = titles[s.conv] || s.title || "对话";
+      return titles[s.conv] ? '<a href="chat" data-conv="' + esc(s.conv) + '">来自对话“' + esc(t) + "”</a>" : "<span>来自对话“" + esc(t) + "”</span>";
+    }
+    if (s.kind === "import") return "<span>导入</span>";
+    return "<span>手动添加</span>";
+  }
+  function draw(anim) {
+    var a = OAMem.all().filter(function (m) { return m.status === "active"; }).sort(function (x, y) { return (y.created || 0) - (x.created || 0); });
+    listEl.innerHTML = a.length ? a.map(function (m, i) {
+      return '<div class="mi glass" id="' + esc(m.id) + '" data-id="' + esc(m.id) + '"' + (anim ? ' style="--d:' + Math.min(i, 8) * 0.03 + 's"' : ' style="animation:none"') + ">" +
+        '<div class="tx">' + esc(m.text) + '</div><div class="meta">' + srcHtml(m) + "<span>" + when(m.created) + "</span>" +
+        (m.uses ? "<span>用过 " + m.uses + " 次</span>" : "") +
+        '<span class="acts"><button type="button" data-edit>编辑</button><button type="button" class="del" data-del>删除</button></span></div></div>';
+    }).join("") : '<div class="empty">还没有记忆</div>';
+  }
+  function drawOn() {
+    var on = OAMem.enabled();
+    $("onSw").checked = on; $("paused").hidden = on; $("wrap").classList.toggle("off", !on);
+  }
+
+  $("onSw").onchange = function () { OAMem.setEnabled(this.checked); drawOn(); };
+
+  var newText = $("newText");
+  function grow(t) { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; }
+  newText.addEventListener("input", function () { grow(newText); });
+  function addNew() {
+    var v = newText.value.trim();
+    if (!v) { newText.focus(); return; }
+    OAMem.add(v, { kind: "manual" });
+    newText.value = ""; grow(newText); draw(); newText.focus();
+    var first = listEl.querySelector(".mi");
+    if (first) { first.style.animation = ""; first.style.setProperty("--d", "0s"); }
+  }
+  $("addBtn").onclick = addNew;
+  newText.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); addNew(); } });
+
+  function toast(text, undo) {
+    clearTimeout(toastTimer);
+    if (toastEl) toastEl.remove();
+    toastEl = document.createElement("div");
+    toastEl.className = "toast";
+    toastEl.innerHTML = "<span>" + esc(text) + "</span>" + (undo ? '<button type="button">撤销</button>' : "");
+    document.body.appendChild(toastEl);
+    if (undo) toastEl.querySelector("button").onclick = function () { undo(); hide(); };
+    var el = toastEl;
+    function hide() { if (el.parentNode) el.remove(); if (toastEl === el) toastEl = null; }
+    toastTimer = setTimeout(hide, 5000);
+  }
+
+  function edit(row, m) {
+    if (editing) return;
+    editing = m.id;
+    row.classList.add("editing");
+    var tx = row.querySelector(".tx");
+    tx.outerHTML = '<textarea class="field" maxlength="200"></textarea><div class="ed"><button type="button" class="btn sm" data-cancel>取消</button><button type="button" class="btn sm primary" data-save>保存</button></div>';
+    var ta = row.querySelector("textarea");
+    ta.value = m.text; grow(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+    ta.addEventListener("input", function () { grow(ta); });
+    function done(ok) {
+      if (ok && ta.value.trim()) OAMem.update(m.id, ta.value);
+      editing = null; draw();
+    }
+    ta.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); done(true); }
+      else if (e.key === "Escape") done(false);
+    });
+    row.querySelector("[data-save]").onclick = function () { done(true); };
+    row.querySelector("[data-cancel]").onclick = function () { done(false); };
+  }
+
+  listEl.addEventListener("click", function (e) {
+    var row = e.target.closest(".mi");
+    if (!row) return;
+    var all = OAMem.all(), m = all.filter(function (x) { return x.id === row.dataset.id; })[0];
+    if (!m) return;
+    var c = e.target.closest("[data-conv]");
+    if (c) { try { sessionStorage.setItem("oa_cur", c.dataset.conv); } catch (err) {} return; }
+    if (e.target.closest("[data-edit]")) return edit(row, m);
+    if (e.target.closest("[data-del]")) {
+      var idx = all.indexOf(m);
+      row.classList.add("gone");
+      setTimeout(function () {
+        OAMem.remove(m.id); editing = null; draw();
+        toast("已删除", function () { var a = OAMem.all(); a.splice(Math.min(idx, a.length), 0, m); OAMem.setAll(a); draw(); });
+      }, 220);
+    }
+  });
+
+  // 导出 / 导入：JSON 文件，导入时按内容去重合并
+  $("expBtn").onclick = function () {
+    var data = { app: "office-assistant-memory", version: 1, exported: new Date().toISOString(), memories: OAMem.all() };
+    var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.download = "记忆-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  };
+  $("impBtn").onclick = function () { $("impFile").click(); };
+  $("impFile").onchange = function () {
+    var f = this.files[0]; this.value = "";
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var list;
+      try { var j = JSON.parse(r.result); list = Array.isArray(j) ? j : j.memories; } catch (e) { list = null; }
+      if (!Array.isArray(list)) { toast("文件格式不对"); return; }
+      var before = OAMem.all().length;
+      list.forEach(function (x) {
+        var text = typeof x === "string" ? x : x && x.text;
+        if (!text || (x.status && x.status !== "active")) return;
+        var m = OAMem.add(text, x.source || { kind: "import" });
+        if (m && x.created && m.created > x.created && m.uses === 0) {
+          var a = OAMem.all(); a.forEach(function (y) { if (y.id === m.id) { y.created = x.created; y.uses = x.uses || 0; y.lastUsed = x.lastUsed || 0; } }); OAMem.setAll(a);
+        }
+      });
+      var n = OAMem.all().length - before;
+      draw(true); toast(n ? "已导入 " + n + " 条" : "没有新的记忆");
+    };
+    r.readAsText(f);
+  };
+
+  function jump() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var el = id && document.getElementById(id);
+    if (!el || !el.classList.contains("mi")) return;
+    el.scrollIntoView({ block: "center" });
+    setTimeout(function () { el.classList.add("flash"); }, 350);
+    setTimeout(function () { el.classList.remove("flash"); }, 2600);
+  }
+
+  drawOn(); draw(true);
+  if (window.OA && OA.convs) OA.convs.then(function (list) {
+    (list || []).forEach(function (c) { titles[c.id] = c.title; });
+    // 只更新来源一栏，不重绘列表
+    var all = OAMem.all();
+    Array.prototype.forEach.call(listEl.querySelectorAll(".mi"), function (row) {
+      var m = all.filter(function (x) { return x.id === row.dataset.id; })[0], meta = row.querySelector(".meta");
+      if (m && meta) meta.firstElementChild.outerHTML = srcHtml(m);
+    });
+  });
+  jump();
+  window.addEventListener("hashchange", jump);
+  // 其他标签页里新增的记忆，切回本页时同步
+  window.addEventListener("focus", function () { if (!editing) { drawOn(); draw(); } });
+})();
+</script>
+</body>
+</html>
