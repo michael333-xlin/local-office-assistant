@@ -481,10 +481,10 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def send_static(self, name):
+    def send_static(self, name, ctype="text/html; charset=utf-8"):
         try:
             with open(os.path.join(STATIC_DIR, name), "rb") as f:
-                self.send_bytes(f.read(), "text/html; charset=utf-8")
+                self.send_bytes(f.read(), ctype)
         except OSError:
             self.send_error(404)
 
@@ -547,12 +547,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
         path, qs = u.path, parse_qs(u.query)
-        if path in ("/", "/index.html"):
-            return self.send_static("home.html")
+        if path in ("/", "/index.html", "/chat", "/chat.html"):
+            return self.send_static("chat.html")
+        if path in ("/tools", "/tools.html"):
+            return self.send_static("tools.html")
+        if path == "/ui.css":
+            return self.send_static("ui.css", "text/css; charset=utf-8")
+        if path == "/ui.js":
+            return self.send_static("ui.js", "application/javascript; charset=utf-8")
         if path in ("/translate", "/translate.html", "/mail"):
             return self.send_static("translate.html")
-        if path in ("/chat", "/chat.html"):
-            return self.send_static("chat.html")
         if path in ("/spec", "/spec.html"):
             return self.send_static("spec.html")
         if path in ("/admin", "/admin.html"):
