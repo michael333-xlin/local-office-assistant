@@ -85,7 +85,9 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var listEl = $("list"), titles = {}, editing = null, toastEl = null, toastTimer = 0;
-  function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  // 转义 HTML 特殊字符（含引号，放进属性值里也安全）。模型输出、文档内容、文件名、导入数据等外来内容拼进 HTML 前都要经过这里
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ESC_MAP[c]; }); }
+  var ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   function when(t) {
     if (!t) return "";
     var d = new Date(t), now = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
@@ -129,7 +131,7 @@
     listEl.innerHTML = a.length ? a.map(function (m, i) {
       return '<div class="mi glass' + (m.status === "paused" || OAMem.expired(m) ? " dim" : "") + '" id="' + esc(m.id) + '" data-id="' + esc(m.id) + '"' + (anim ? ' style="--d:' + Math.min(i, 8) * 0.03 + 's"' : ' style="animation:none"') + ">" +
         '<div class="tx">' + esc(m.text) + '</div><div class="meta">' + srcHtml(m) + "<span>" + when(m.created) + "</span>" +
-        (m.uses ? "<span>用过 " + m.uses + " 次</span>" : "") + tags(m) +
+        (+m.uses > 0 ? "<span>用过 " + Math.floor(+m.uses) + " 次</span>" : "") + tags(m) +
         '<span class="acts"><button type="button" data-edit>编辑</button><button type="button" class="del" data-del>删除</button></span></div>' + notes(m) + "</div>";
     }).join("") : '<div class="empty">还没有记忆</div>';
     drawPend();
@@ -264,8 +266,8 @@
         var text = typeof x === "string" ? x : x && x.text;
         if (!text || (x.status && x.status !== "active")) return;
         var m = OAMem.add(text, x.source || { kind: "import" });
-        if (m && x.created && m.created > x.created && m.uses === 0) {
-          var a = OAMem.all(); a.forEach(function (y) { if (y.id === m.id) { y.created = x.created; y.uses = x.uses || 0; y.lastUsed = x.lastUsed || 0; } }); OAMem.setAll(a);
+        if (m && +x.created > 0 && m.created > +x.created && m.uses === 0) {
+          var a = OAMem.all(); a.forEach(function (y) { if (y.id === m.id) { y.created = +x.created || y.created; y.uses = Math.max(0, Math.floor(+x.uses) || 0); y.lastUsed = +x.lastUsed || 0; } }); OAMem.setAll(a);
         }
       });
       var n = OAMem.all().length - before;

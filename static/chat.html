@@ -236,7 +236,9 @@
   var input = $("input"), sendBtn = $("sendBtn"), msgsEl = $("msgs"), scrollEl = $("scroll");
   var history = [], controller = null, MAX = 2000;
 
-  function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  // 转义 HTML 特殊字符（含引号，放进属性值里也安全）。模型输出、文档内容、文件名、导入数据等外来内容拼进 HTML 前都要经过这里
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ESC_MAP[c]; }); }
+  var ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
   // ---------- 对话记录：保存在本机浏览器（IndexedDB，不可用时退回 localStorage），不上传服务器 ----------
   var Store = (function () {
@@ -678,7 +680,7 @@
       if (refs && refs.length) {
         h += '<div class="sources"><div class="t">来源</div>' + refs.map(function (r) {
           var open = r.doc_id ? '<a class="open" href="api/files/' + encodeURIComponent(r.doc_id) + '" target="_blank" rel="noopener">原文件</a>' : "";
-          return '<details data-n="' + r.n + '"><summary>[' + r.n + "] " + esc(r.doc) + open + "</summary><pre>" + esc(r.text) + "</pre></details>";
+          return '<details data-n="' + esc(r.n) + '"><summary>[' + esc(r.n) + "] " + esc(r.doc) + open + "</summary><pre>" + esc(r.text) + "</pre></details>";
         }).join("") + "</div>";
       } else {
         h += '<div class="nosrc">本次回答没有用到公司资料</div>';
@@ -889,10 +891,10 @@
   function statsHtml(s) {
     var parts = ["用时 " + (+s.elapsed || 0).toFixed(1) + " 秒"];
     if (s.prompt_tokens || s.output_tokens) {
-      parts.push("输入 " + (s.prompt_tokens || 0) + " tokens", "输出 " + (s.output_tokens || 0) + " tokens");
+      parts.push("输入 " + (+s.prompt_tokens || 0) + " tokens", "输出 " + (+s.output_tokens || 0) + " tokens");
       if (s.output_seconds > 0) parts.push((s.output_tokens / s.output_seconds).toFixed(1) + " tokens/秒");
     }
-    var tip = s.load > 0.5 ? "其中加载模型 " + s.load.toFixed(1) + " 秒" : "";
+    var tip = s.load > 0.5 ? "其中加载模型 " + (+s.load).toFixed(1) + " 秒" : "";
     return '<span class="stats"' + (tip ? ' title="' + tip + '"' : "") + ">" + parts.join(" · ") + "</span>";
   }
 

@@ -4,7 +4,9 @@
   var root = document.documentElement, page = document.body.getAttribute("data-page") || "";
   var sb = document.getElementById("sb"), main = document.getElementById("main");
   function $(id) { return document.getElementById(id); }
-  function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  // 转义 HTML 特殊字符（含引号，放进属性值里也安全）。模型输出、文档内容、文件名、导入数据等外来内容拼进 HTML 前都要经过这里
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ESC_MAP[c]; }); }
+  var ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
   try { if (localStorage.getItem("oa_side_folded")) root.classList.add("sb-folded"); } catch (e) {}
   if (!("CSSViewTransitionRule" in window)) root.classList.add("no-vt");
