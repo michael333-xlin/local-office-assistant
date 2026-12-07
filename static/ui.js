@@ -18,6 +18,7 @@
     menu: ico('<path d="M4 7h16M4 12h16M4 17h10"/>'),
     neu: '<svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a8.5 8.5 0 0 0-7.4 12.7L3.3 20.3a.6.6 0 0 0 .75.75l4.6-1.3A8.5 8.5 0 1 0 12 3z"/><circle cx="8.3" cy="11.6" r="1.25" fill="#fff"/><circle cx="12" cy="11.6" r="1.25" fill="#fff"/><circle cx="15.7" cy="11.6" r="1.25" fill="#fff"/></svg>',
     star: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+    mem: ico('<path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/>'),
     tools: ico('<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>'),
     gear: ico('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 15)
   };
@@ -30,6 +31,7 @@
     '<nav class="sb-nav">' +
     '<a class="sb-it sb-new" id="sideNewBtn" href="chat" data-tip="新对话" aria-label="新对话">' + I.neu + '<span class="sb-label">新对话</span></a>' +
     '<a class="sb-it' + (inTools ? " on" : "") + '" href="tools" data-tip="工具箱" aria-label="工具箱">' + I.tools + '<span class="sb-label">工具箱</span></a>' +
+    '<a class="sb-it' + (page === "memory" ? " on" : "") + '" href="memory" data-tip="记忆" aria-label="记忆">' + I.mem + '<span class="sb-label">记忆</span></a>' +
     "</nav>" +
     '<div class="sb-sec" title="对话只保存在本机浏览器">对话记录</div>' +
     '<div class="sb-list" id="convList"></div>' +
@@ -106,6 +108,7 @@
       listEl.innerHTML = h || '<div class="side-empty">还没有对话</div>';
     }
     load.then(function (list) { convs = list || []; draw(); });
+    window.OA.convs = load.then(function () { return convs; });
     listEl.addEventListener("click", function (e) {
       var row = e.target.closest(".ci");
       if (!row) return;
@@ -128,6 +131,7 @@
   }).catch(function () { $("sbDot").className = "sb-dot err"; $("sbModel").textContent = "无法连接服务"; });
   fetch("api/modes").then(function (r) { return r.json(); }).then(function (j) {
     if ($("sbDot").className.indexOf("err") < 0 && j.model) $("sbModel").textContent = j.model;
+    if (window.OAMem && j.memory) OAMem.setConfig(j.memory);
   }).catch(function () {});
 })();
 

@@ -181,6 +181,12 @@ a { color: inherit; }
 .field:focus { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
 .field::placeholder, textarea::placeholder, input::placeholder { color: #a1a1a6; }
 
+/* 开关 */
+.toggle { appearance: none; -webkit-appearance: none; flex: none; width: 38px; height: 23px; border-radius: 12px; background: rgba(120,120,128,.24); position: relative; cursor: pointer; margin: 0; vertical-align: middle; transition: background .3s var(--ease); }
+.toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 19px; height: 19px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.18); transition: transform .35s var(--ease); }
+.toggle:checked { background: var(--green); }
+.toggle:checked::after { transform: translateX(15px); }
+
 /* 分段控件 */
 .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 980px; background: rgba(255,255,255,.3); box-shadow: var(--rim);
   -webkit-backdrop-filter: var(--chip-blur); backdrop-filter: var(--chip-blur); }
@@ -224,3 +230,28 @@ a { color: inherit; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
 .plain .glass { background: var(--panel); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); box-shadow: var(--rim), 0 10px 40px rgba(60,60,110,.06); }
 .plain .glass .glass, .plain .card .tab .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- 记忆候选条目（聊天页面板、记忆页共用） ---------- */
+.cand { display: flex; align-items: flex-start; gap: 10px; padding: 10px 10px 10px 12px; border-radius: 14px; background: rgba(255,255,255,.5); box-shadow: var(--rim);
+  transition: opacity .3s var(--ease), transform .3s var(--ease), background .3s; }
+.cand + .cand { margin-top: 8px; }
+.cand.done { opacity: 0; transform: scale(.97); }
+.cand-ck { flex: none; width: 16px; height: 16px; margin: 8px 0 0; accent-color: var(--accent); cursor: pointer; }
+.cand-b { flex: 1; min-width: 0; }
+.cand-t { width: 100%; border: 0; background: transparent; padding: 5px 6px; margin: 0 -6px; border-radius: 8px; font-size: 14.5px; outline: none; transition: background .2s, box-shadow .2s; }
+.cand-t:hover { background: rgba(255,255,255,.6); }
+.cand-t:focus { background: #fff; box-shadow: 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-soft); }
+.cand-old { margin-top: 2px; font-size: 12.5px; color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(0,0,0,.25); }
+.cand-m { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 2px; font-size: 12px; color: var(--faint); }
+.cand-evb { border: 0; background: none; padding: 0; font-size: 12px; color: var(--accent-ink); cursor: pointer; }
+.cand-evb:hover { text-decoration: underline; }
+.cand-ev { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--muted); animation: fade .25s var(--ease) both; }
+.cand-ev li { padding: 3px 0 3px 10px; border-left: 2px solid rgba(123,108,246,.35); margin-top: 3px; overflow-wrap: anywhere; }
+.cand-from { margin-left: 8px; color: var(--faint); font-size: 11.5px; }
+.cand-a { flex: none; display: flex; gap: 2px; padding-top: 2px; }
+.cand-a button { border: 0; background: none; height: 28px; padding: 0 10px; border-radius: 980px; font-size: 12.5px; cursor: pointer; color: var(--muted); transition: background .2s, color .2s, transform .2s var(--ease); }
+.cand-a button:hover { background: var(--fill); color: var(--text); }
+.cand-a button:active { transform: scale(.92); }
+.cand-a .cand-ok { color: var(--accent-ink); font-weight: 500; }
+.cand-a .cand-ok:hover { background: var(--accent-soft); color: var(--accent-ink); }
+@media (max-width: 640px) { .cand { flex-wrap: wrap; } .cand-a { width: 100%; justify-content: flex-end; } }

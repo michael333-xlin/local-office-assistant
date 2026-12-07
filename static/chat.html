@@ -82,6 +82,59 @@
   .content code.ic { font: .9em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--fill); padding: 1px 5px; border-radius: 6px; }
   .stats { margin-left: auto; font-size: 12px; color: var(--faint); white-space: nowrap; }
   @media (max-width: 640px) { .tools { flex-wrap: wrap; } .stats { margin-left: 0; width: 100%; } }
+  /* 记忆：回答下方的一行小字 */
+  .memo { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0; margin-top: 10px; font-size: 12.5px; color: var(--faint); animation: fade .35s var(--ease) both; }
+  .memo svg { flex: none; align-self: center; margin-right: 5px; color: var(--mist-lilac); }
+  .memo a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--hair); transition: color .2s, border-color .2s; }
+  .memo a:hover { color: var(--accent-ink); border-color: currentColor; }
+  .memo .mt { color: var(--muted); overflow-wrap: anywhere; }
+  .memo button, .memo .mt + span { margin-left: 10px; }
+  .memo button { border: 0; background: none; padding: 0; font-size: 12.5px; color: var(--accent-ink); cursor: pointer; }
+  .memo button:hover { text-decoration: underline; }
+  .memo.off .mt { text-decoration: line-through; }
+  .memsw { flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; display: grid; place-items: center; background: transparent; color: var(--mist-lilac); cursor: pointer;
+    transition: background .2s, color .2s, transform .2s var(--ease); }
+  .memsw:hover { background: var(--fill); }
+  .memsw:active { transform: scale(.88); }
+  .memsw .sl { opacity: 0; transition: opacity .2s; }
+  .memsw.off { color: var(--faint); }
+  .memsw.off .sl { opacity: 1; }
+  /* 记忆合并提醒：输入框上方的小气泡，不挡输入；不理会时自己碎掉 */
+  .mtip { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease), margin .45s var(--ease); }
+  .mtip.on { grid-template-rows: 1fr; margin-bottom: 10px; }
+  .mtip-in { min-height: 0; overflow: hidden; display: flex; justify-content: center; padding: 2px 6px 6px; margin: -2px -6px -6px; }
+  .mbub { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 34px; padding: 0 5px 0 12px; border-radius: 980px; font-size: 12.5px; color: var(--muted);
+    background: var(--lg-bg); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-shadow), 0 0 0 1px var(--lg-edge);
+    animation: bub-in .5s var(--ease) both; transform-origin: 50% 100%; }
+  @keyframes bub-in { from { opacity: 0; transform: translateY(8px) scale(.86); } 60% { transform: translateY(-1px) scale(1.02); } }
+  .mbub svg { flex: none; color: var(--mist-lilac); }
+  .mbub .mbub-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mbub button { flex: none; height: 26px; padding: 0 11px; border: 0; border-radius: 980px; font-size: 12.5px; cursor: pointer; background: none; color: var(--muted);
+    transition: background .2s, color .2s, transform .2s var(--ease); }
+  .mbub button:hover { background: var(--fill); color: var(--text); }
+  .mbub button:active { transform: scale(.92); }
+  .mbub button[data-view] { color: #fff; font-weight: 500; background: linear-gradient(135deg, rgba(64,140,255,.82), rgba(118,112,255,.8));
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 2px 8px rgba(80,100,255,.2); }
+  .mbub button[data-view]:hover { color: #fff; background: linear-gradient(135deg, rgba(64,140,255,.92), rgba(118,112,255,.9)); }
+  .mbub.crack { animation: bub-crack .12s ease both; }
+  @keyframes bub-crack { to { transform: scale(.97) rotate(-.6deg); } }
+  .shard { position: fixed; z-index: 70; pointer-events: none; overflow: hidden; filter: drop-shadow(0 2px 4px rgba(60,60,110,.14)); }
+  .shard .mbub { box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 0 0 1px rgba(123,108,246,.18); background: rgba(255,255,255,.82); }
+  .mpanel { width: 100%; max-height: min(52vh, 440px); display: flex; flex-direction: column; border-radius: 22px; overflow: hidden;
+    background: var(--lg-bg); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-shadow), 0 0 0 1px var(--lg-edge);
+    animation: panel-in .45s var(--ease) both; transform-origin: 50% 100%; }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+  .mpanel.out { animation: panel-out .28s var(--ease) both; }
+  @keyframes panel-out { to { opacity: 0; transform: translateY(8px) scale(.97); } }
+  .mp-h { display: flex; align-items: center; gap: 8px; padding: 12px 10px 8px 16px; font-size: 13.5px; font-weight: 600; }
+  .mp-h svg { color: var(--mist-lilac); }
+  .mp-h .grow { flex: 1; }
+  .mp-h .mp-x { width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: var(--faint); cursor: pointer; font-size: 18px; line-height: 1; transition: background .2s, color .2s; }
+  .mp-h .mp-x:hover { background: var(--fill); color: var(--text); }
+  .mp-l { overflow-y: auto; padding: 2px 10px 10px; }
+  .mp-f { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--hair); }
+  .mp-f .hint2 { margin-right: auto; font-size: 12px; color: var(--faint); }
+  @media (prefers-reduced-motion: reduce) { .shard { display: none; } }
   .fbt { font-size: 12px; color: var(--faint); margin-left: 4px; opacity: 0; transition: opacity .3s var(--ease); }
   .fbt.show { opacity: 1; }
 
@@ -153,11 +206,13 @@
   </div>
   <div class="composer" id="composer">
     <div class="col">
+      <div class="mtip" id="mTip"><div class="mtip-in" id="mTipIn"></div></div>
       <div class="files" id="files"></div>
       <div class="box" id="box">
         <button class="attach" id="attachBtn" type="button" title="上传文件（PDF、Word、Excel、TXT）" aria-label="上传文件"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
         <input type="file" id="fileInput" multiple accept=".pdf,.docx,.xlsx,.txt,.md,.csv" hidden>
         <textarea id="input" rows="1" placeholder="问点什么…"></textarea>
+        <button class="memsw" id="memSw" type="button" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/><path class="sl" d="M4 4l16 16"/></svg></button>
         <button class="send" id="sendBtn" aria-label="发送"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </div>
       <div class="sugg" id="sugg">
@@ -171,6 +226,7 @@
 </div>
 </div>
 <script src="ui.js"></script>
+<script src="mem.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -230,6 +286,7 @@
     }
     if (!cur) {
       cur = { id: uid(), title: cleanTitle(history[0].content), pinned: false, created: Date.now(), updated: Date.now() };
+      if (noMem) cur.noMem = true;
       convs.push(cur); setCur(cur.id);
     }
     if (cur.count !== history.length) { cur.updated = Date.now(); cur.count = history.length; }
@@ -324,6 +381,7 @@
     cur = c; setCur(c ? c.id : null);
     history = c ? (c.messages || []).slice() : [];
     pending = []; drawPending();
+    noMem = !!(c && c.noMem); drawMemSw(); dismissTip();
     showHistory(); drawList(); closeSide(); input.focus();
   }
 
@@ -338,7 +396,7 @@
       } else {
         var refs = (m.refs || []).filter(function (r) { return r.n; }), ok = {};
         refs.forEach(function (r) { ok[r.n] = true; });
-        lines.push("## AI", "", (m.content || "").replace(/\s?\[资料(\d+)\]/g, function (x, n) { return ok[n] ? " [" + n + "]" : ""; }), "");
+        lines.push("## AI", "", (m.content || "").replace(MEM_TAG, "").replace(/\s?\[资料(\d+)\]/g, function (x, n) { return ok[n] ? " [" + n + "]" : ""; }), "");
         if (refs.length) lines.push("来源：" + refs.map(function (r) { return "[" + r.n + "] " + r.doc; }).join("；"), "");
       }
     });
@@ -515,6 +573,7 @@
     h = h.replace(/`([^`\n]+)`/g, '<code class="ic">$1</code>');
     h = h.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>");
     h = h.replace(/^#{1,6}\s*(.+)$/gm, "<b>$1</b>");
+    h = h.replace(MEM_TAG, "");  // 记忆编号不显示在正文里，改为回答下方的一行小字
     // 只显示允许公开的来源编号，其余编号直接去掉
     h = h.replace(/\s?\[资料(\d+)\]/g, function (m, n) {
       return ok[n] ? '<span class="cite" data-n="' + n + '" title="查看来源">' + n + "</span>" : "";
@@ -593,7 +652,7 @@
     var next = entry.rating === r ? 0 : r;
     fetch("api/feedback", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ qid: entry.qid, rating: next, question: entry.q || "", answer: text, skill: entry.skill || "",
+      body: JSON.stringify({ qid: entry.qid, rating: next, question: entry.q || "", answer: text.replace(MEM_TAG, ""), skill: entry.skill || "",
         sources: (refs || []).map(function (x) { return x.doc; }) })
     }).then(function (resp) {
       if (!resp.ok) throw new Error();
@@ -621,6 +680,7 @@
       } else {
         h += '<div class="nosrc">本次回答没有用到公司资料</div>';
       }
+      h += memoHtml(entry);
       h += '<div class="tools"><button data-copy>复制回答</button>';
       if (entry && entry.qid) {
         h += '<span class="fbs"><button class="fb' + (entry.rating === 1 ? " on" : "") + '" data-r="1" title="有帮助" aria-label="有帮助">' + UP +
@@ -632,8 +692,195 @@
       Array.prototype.forEach.call(extra.querySelectorAll(".fb"), function (b) {
         b.onclick = function () { rate(entry, text, refs, +b.dataset.r, extra); };
       });
+      var ub = extra.querySelector("[data-undo]");
+      if (ub) ub.onclick = function () {
+        OAMem.remove(entry.memSaved.id); entry.memSaved.undone = true; save();
+        var n = ub.closest(".memo"); n.classList.add("off"); ub.outerHTML = "<span>已撤销</span>";
+      };
     } else { extra.innerHTML = ""; }
   }
+
+  // ---------- 记忆 ----------
+  var MEM_TAG = /\s?\[记忆[\d、,，\s]+\]/g;
+  var MEM_ICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/></svg>';
+  function memoHtml(entry) {
+    if (!entry) return "";
+    var h = "";
+    if (entry.memUsed && entry.memUsed.length) {
+      h += '<div class="memo">' + MEM_ICO + "<span>参考了记忆：</span>" + entry.memUsed.map(function (m) {
+        return '<a href="memory#' + encodeURIComponent(m.id) + '" title="在记忆页查看">' + esc(m.text) + "</a>";
+      }).join("<span>、</span>") + "</div>";
+    }
+    if (entry.memSaved) {
+      h += '<div class="memo' + (entry.memSaved.undone ? " off" : "") + '">' + MEM_ICO + "<span>已记住：</span>" +
+        '<span class="mt">' + esc(entry.memSaved.text) + "</span>" + (entry.memSaved.undone ? "<span>已撤销</span>" : '<button type="button" data-undo>撤销</button>') + "</div>";
+    }
+    if (entry.memNote) h += '<div class="memo">' + MEM_ICO + "<span>" + esc(entry.memNote) + "</span></div>";
+    return h;
+  }
+  // 用到了哪几条记忆：以模型标注的 [记忆n] 为准；模型漏标时，记忆里的具体内容（名字、编号、连续 4 个字以上）
+  // 原样出现在回答里、而提问里没有的，也算用到。只做文字比对，不调用模型
+  function flat(t) { return String(t || "").toLowerCase().replace(/[^\w\u4e00-\u9fff]+/g, ""); }
+  function echoed(mem, answer, question) {
+    var a = flat(answer), q = flat(question), mt = flat(mem), i, w;
+    for (i = 0; i + 4 <= mt.length; i++) {
+      w = mt.slice(i, i + 4);
+      if (/^[\u4e00-\u9fff]{4}$/.test(w) && a.indexOf(w) >= 0 && q.indexOf(w) < 0) return true;
+    }
+    var words = String(mem).match(/[A-Za-z0-9][\w\-.]{2,}/g) || [];
+    return words.some(function (x) {
+      x = x.toLowerCase();
+      return !/^(the|and|for|you|with|that|this|please|always|answer|reply|english|chinese)$/.test(x) &&
+        answer.toLowerCase().indexOf(x) >= 0 && question.toLowerCase().indexOf(x) < 0;
+    }) || /[\u4e00-\u9fff]{2,3}\s*\/\s*/.test(mem) && mem.split("/").some(function (x) {
+      x = x.trim(); return x.length >= 2 && answer.indexOf(x) >= 0 && question.indexOf(x) < 0;
+    });
+  }
+  function usedMems(answer, sent, map, question) {
+    var seen = {}, out = [], m, re = /\[记忆([\d、,，\s]+)\]/g;
+    function push(x) { if (x && !seen[x.id]) { seen[x.id] = 1; out.push({ id: x.id, text: x.text }); } }
+    while ((m = re.exec(answer))) {
+      m[1].split(/[、,，\s]+/).forEach(function (n) { push(sent[map ? map[+n - 1] : +n - 1]); });
+    }
+    var plain = answer.replace(MEM_TAG, "");
+    (map || sent.map(function (x, i) { return i; })).forEach(function (i) { var x = sent[i]; if (x && echoed(x.text, plain, question)) push(x); });
+    return out;
+  }
+  // 当前对话是否使用记忆（输入框旁的开关）；总开关在记忆页
+  var noMem = false, memSw = $("memSw");
+  function drawMemSw() {
+    memSw.hidden = !OAMem.enabled();
+    memSw.classList.toggle("off", noMem);
+    memSw.title = noMem ? "本对话不使用记忆，点击开启" : "本对话使用记忆，点击关闭";
+    memSw.setAttribute("aria-label", memSw.title);
+    memSw.setAttribute("aria-pressed", noMem ? "false" : "true");
+  }
+  memSw.onclick = function () {
+    noMem = !noMem;
+    if (cur) { cur.noMem = noMem; persist(cur); }
+    drawMemSw(); input.focus();
+  };
+
+  // ---------- 记忆候选：后台提炼 + 合并提醒 ----------
+  // 检索范围：本次提问加上本对话最近两句提问（客户、文档范围按这里判断）
+  function memCtx(text) {
+    return history.filter(function (m) { return m.role === "user"; }).slice(-3).map(function (m) { return m.content; }).concat([text]).join("\n");
+  }
+  function convById(id) { return cur && cur.id === id ? cur : convs.filter(function (c) { return c.id === id; })[0]; }
+  function extractFor(text, msgId, convId) {
+    if (OAMem.seen(msgId)) return;
+    fetch("api/memory/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text }) })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j) return;
+        // 写入前复查：开关仍开着、对话没被删除、源消息还在
+        var c = convById(convId), msgs = c === cur ? history : c && c.messages;
+        if (!c || c.noMem || !OAMem.enabled() || !OAMem.autoOn()) return;
+        if (!msgs || !msgs.some(function (m) { return m.id === msgId; })) return;
+        OAMem.addCandidates(j.items || [], { conv: c.id, title: c.title, msg: msgId });
+      }).catch(function () {});
+  }
+
+  var tipEl = $("mTip"), tipIn = $("mTipIn"), tipBatch = null, winId = uid(), claimN = 0, claiming = false;
+  var SPARK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/></svg>';
+  var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // 合适的时机才检查：页面在前台、没在输入或生成、本对话开着记忆、当前没有显示提醒
+  function tryRemind() {
+    if (tipBatch || claiming || controller || document.visibilityState !== "visible") return;
+    if (!OAMem.enabled() || noMem || input.value.trim() || composing) return;
+    if (!OAMem.eligible().ok) return;   // 只读检查，不占用提醒次数
+    claiming = true;
+    OAMem.claim(winId + "-" + (++claimN)).then(function (b) {
+      claiming = false;
+      if (b) showTip(b);
+    }, function () { claiming = false; });
+  }
+  function showTip(b) {
+    var items = OAMem.batchItems(b).filter(function (c) { return c.status === "pending"; });
+    if (!items.length) return;
+    tipBatch = b;
+    tipIn.innerHTML = '<div class="mbub" role="status">' + SPARK + '<span class="mbub-t">有 ' + items.length + " 条信息可能对以后有用，要选一下哪些值得记住吗？</span>" +
+      '<button type="button" data-view>查看 ' + items.length + ' 条</button><button type="button" data-later>稍后</button></div>';
+    tipEl.classList.add("on");
+  }
+  // 不选择：气泡碎掉，本批留在记忆页，不再主动提醒
+  function dismissTip() {
+    if (!tipBatch) return;
+    var bub = tipIn.querySelector(".mbub"), panel = tipIn.querySelector(".mpanel");
+    tipBatch = null;
+    if (panel) { panel.classList.add("out"); setTimeout(clearTip, 260); return; }
+    if (bub && !reduceMotion) shatter(bub); else clearTip();
+  }
+  function clearTip() { tipEl.classList.remove("on"); setTimeout(function () { if (!tipBatch) tipIn.innerHTML = ""; }, 450); }
+  // 碎裂：把气泡切成不规则的小块（每块里是气泡本身对应的那一片），向外迸开再落下淡出
+  function shatter(bub) {
+    bub.classList.add("crack");
+    setTimeout(function () {
+      var r = bub.getBoundingClientRect(), cols = 8, rows = 2, xs = [0], ys = [0, r.height * (0.4 + Math.random() * 0.2), r.height];
+      for (var k = 1; k < cols; k++) xs.push(r.width * (k + Math.random() * 0.5 - 0.25) / cols);
+      xs.push(r.width);
+      var cx = r.width / 2;
+      for (var i = 0; i < cols; i++) for (var j = 0; j < rows; j++) {
+        var x0 = xs[i], x1 = xs[i + 1], y0 = ys[j], y1 = ys[j + 1], w = x1 - x0, h = y1 - y0;
+        var sd = document.createElement("div"), cl = bub.cloneNode(true), q = function () { return (Math.random() * 18).toFixed(0); };
+        sd.className = "shard";
+        sd.style.cssText = "left:" + (r.left + x0) + "px;top:" + (r.top + y0) + "px;width:" + (w + 1) + "px;height:" + (h + 1) + "px;" +
+          "clip-path:polygon(" + q() + "% 0,100% " + q() + "%," + (100 - q()) + "% 100%,0 " + (100 - q()) + "%)";
+        cl.classList.remove("crack"); cl.removeAttribute("role");
+        cl.style.cssText = "position:absolute;left:" + (-x0) + "px;top:" + (-y0) + "px;width:" + r.width + "px;max-width:none;animation:none;margin:0";
+        sd.appendChild(cl);
+        document.body.appendChild(sd);
+        var dir = (x0 + w / 2 - cx) / cx, dx = dir * (18 + Math.random() * 26), up = -(8 + Math.random() * 18) - (j ? 0 : 8), rot = (Math.random() * 70 - 35) + dir * 20;
+        var a = sd.animate([
+          { transform: "translate(0,0) rotate(0)", opacity: 1 },
+          { transform: "translate(" + (dx * 0.6) + "px," + up + "px) rotate(" + (rot * 0.5) + "deg)", opacity: 0.95, offset: 0.35 },
+          { transform: "translate(" + dx + "px," + (up + 34 + Math.random() * 20) + "px) rotate(" + rot + "deg) scale(.6)", opacity: 0 }],
+          { duration: 620 + Math.random() * 240, delay: Math.abs(dir) * 40, easing: "cubic-bezier(.25,.6,.45,1)", fill: "forwards" });
+        a.onfinish = (function (x) { return function () { x.remove(); }; })(sd);
+      }
+      bub.style.visibility = "hidden";
+      clearTip();
+    }, 110);
+  }
+  function openPanel() {
+    var items = OAMem.batchItems(tipBatch).filter(function (c) { return c.status === "pending"; });
+    if (!items.length) { dismissTip(); return; }
+    tipIn.innerHTML = '<div class="mpanel" role="dialog" aria-label="选择要记住的信息"><div class="mp-h">' + SPARK + '<span class="grow">选一下哪些值得记住</span>' +
+      '<button type="button" class="mp-x" data-later aria-label="稍后">×</button></div><div class="mp-l">' +
+      items.map(function (c) { return OAMem.candHtml(c, { check: true }); }).join("") + '</div><div class="mp-f"><span class="hint2">只有点“记住”的才会保存，其余留在记忆页</span>' +
+      '<button type="button" class="btn sm" data-later>稍后</button><button type="button" class="btn sm primary" data-okall>记住所选</button></div></div>';
+  }
+  function settle(row, fn) {
+    row.classList.add("done");
+    setTimeout(function () {
+      row.remove(); if (fn) fn();
+      if (!tipIn.querySelector(".cand")) dismissTip();
+    }, 260);
+  }
+  tipIn.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.closest("[data-view]")) { openPanel(); return; }
+    if (t.closest("[data-later]")) { dismissTip(); input.focus(); return; }
+    var row = t.closest(".cand");
+    if (t.closest("[data-ev]")) {
+      var ul = row.querySelector(".cand-ev"); ul.hidden = !ul.hidden; t.setAttribute("aria-expanded", String(!ul.hidden)); return;
+    }
+    if (t.closest("[data-ok]")) { var v = row.querySelector(".cand-t").value; OAMem.confirm(row.dataset.cid, v); settle(row); return; }
+    if (t.closest("[data-no]")) { OAMem.ignore(row.dataset.cid); settle(row); return; }
+    if (t.closest("[data-okall]")) {
+      Array.prototype.forEach.call(tipIn.querySelectorAll(".cand"), function (r) {
+        if (r.querySelector(".cand-ck").checked) { OAMem.confirm(r.dataset.cid, r.querySelector(".cand-t").value); r.classList.add("done"); }
+      });
+      setTimeout(function () { Array.prototype.forEach.call(tipIn.querySelectorAll(".cand.done"), function (r) { r.remove(); }); if (!tipIn.querySelector(".cand")) dismissTip(); }, 260);
+    }
+  });
+  tipIn.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.classList.contains("cand-t")) { e.preventDefault(); e.target.closest(".cand").querySelector("[data-ok]").click(); }
+    if (e.key === "Escape") { dismissTip(); input.focus(); }
+  });
+  var composing = false;
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () { composing = false; });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") setTimeout(tryRemind, 400); });
 
   // 用时与 token 数：s.elapsed 为页面实际等待时间，其余来自 Ollama
   function statsHtml(s) {
@@ -660,7 +907,7 @@
   });
 
   function copy(text, btn, label, raw) {
-    var plain = raw ? text : text.replace(/\s?\[资料\d+\]/g, "");
+    var plain = raw ? text : text.replace(/\s?\[资料\d+\]/g, "").replace(MEM_TAG, "");
     var ok = function () { btn.textContent = "已复制"; setTimeout(function () { btn.textContent = label; }, 1500); };
     var fallback = function () {
       var ta = document.createElement("textarea"); ta.value = plain; ta.style.position = "fixed"; ta.style.opacity = "0";
@@ -689,13 +936,27 @@
     if (text.length > MAX) { alert("问题太长，请控制在 " + MAX + " 字以内"); return; }
     $("welcome").hidden = true;
     addUser(text, files);
-    var userEntry = { role: "user", content: text };
+    var userEntry = { role: "user", content: text, id: uid() };
+    dismissTip();
     if (files.length) userEntry.files = files;
     history.push(userEntry); save();
     pending = []; drawPending();
     function restore() { if (files.length && !pending.length) { pending = files.slice(); drawPending(); } }
     input.value = ""; autosize();
     var el = addAi(), refs = [], raw = "", answer = "", entry = { role: "assistant", q: text, qid: "", skill: "", rating: 0 };
+    // 记忆：带入生效中的记忆；用户明说“记住…”时，回答完成后保存
+    var memOn = OAMem.enabled() && !noMem, wantSave = OAMem.intent(text), mems = memOn ? OAMem.pick(memCtx(text)) : [], memMap = null;
+    if (wantSave && !memOn) entry.memNote = OAMem.enabled() ? "本对话不使用记忆，没有记住这条" : "记忆已暂停，没有记住这条";
+    function finishMem() {
+      if (memOn && mems.length) {
+        entry.memUsed = usedMems(answer, mems, memMap, text);
+        OAMem.touch(entry.memUsed.map(function (m) { return m.id; }));
+      }
+      if (memOn && wantSave && cur) {
+        var saved = OAMem.add(wantSave, { kind: "chat", conv: cur.id, title: cur.title });
+        if (saved) entry.memSaved = { id: saved.id, text: saved.text };
+      }
+    }
     var started = Date.now(), myHist = history;  // 回答过程中切换了对话，则不再写回
     fillAi(el, "正在查找资料", null, "wait");
     toBottom(); setBusy(true);
@@ -703,7 +964,8 @@
 
     fetch("api/chat", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: history.slice(-40).map(function (m) { return { role: m.role, content: m.content }; }), files: convFiles() }),
+      body: JSON.stringify({ messages: history.slice(-40).map(function (m) { return { role: m.role, content: m.content }; }), files: convFiles(),
+        memories: mems.map(function (m) { return m.text; }), memory_off: !!entry.memNote }),
       signal: controller.signal
     }).then(function (resp) {
       if (!resp.ok) return resp.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.error || "服务出错（" + resp.status + "）"); });
@@ -712,6 +974,7 @@
         if (!line.trim()) return;
         var m = JSON.parse(line);
         if (m.refs) refs = m.refs;
+        if (m.mem) memMap = m.mem;
         if (m.qid) { entry.qid = m.qid; entry.skill = m.skill || ""; }
         if (m.error) throw new Error(m.error);
         if (m.done) entry.stats = m.stats || {};
@@ -736,13 +999,21 @@
       answer = answer.replace(/\s+$/, "") || "（没有生成回答，请重试）";
       entry.content = answer; entry.refs = refs;
       if (entry.stats) entry.stats.elapsed = (Date.now() - started) / 1000;
+      finishMem();
       fillAi(el, answer, refs, "done", entry);
       history.push(entry); save();
       autoTitle(cur);
+      // 第二期：明说“记住”的消息已直接保存，跳过自动提炼；其余在后台提炼候选，只写入“待确认”
+      if (memOn && !wantSave && OAMem.autoOn() && cur) extractFor(text, userEntry.id, cur.id);
+      setTimeout(function () { tryRemind("answer"); }, 600);
     }).catch(function (e) {
       if (history !== myHist) return;
       if (e.name === "AbortError") {
-        if (answer) { fillAi(el, answer + "\n（已停止）", refs, "done"); history.push({ role: "assistant", content: answer, refs: refs }); save(); }
+        if (answer) {
+          finishMem();
+          var stopped = { role: "assistant", content: answer, refs: refs, memUsed: entry.memUsed, memSaved: entry.memSaved, memNote: entry.memNote };
+          fillAi(el, answer + "\n（已停止）", refs, "done", stopped); history.push(stopped); save();
+        }
         else { fillAi(el, "已停止", null, "error"); history.pop(); save(); restore(); }
         return;
       }
@@ -796,6 +1067,9 @@
   function padScroll() { scrollEl.style.setProperty("--cpad", (compEl.offsetHeight + 12) + "px"); }
   if (window.ResizeObserver) new ResizeObserver(padScroll).observe(compEl); else padScroll();
 
+  drawMemSw();
+  window.addEventListener("pageshow", drawMemSw);
+  setTimeout(tryRemind, 900);  // 首页进入前台
   input.focus();
 })();
 </script>
