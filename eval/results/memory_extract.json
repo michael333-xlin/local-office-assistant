@@ -1,0 +1,486 @@
+{
+  "summary": {
+    "cases": 31,
+    "candidates": 17,
+    "correct_candidates": 17,
+    "candidate_precision": 1.0,
+    "expected_items": 17,
+    "found_items": 17,
+    "end_to_end_recall": 1.0,
+    "pass_by_kind": {
+      "应提炼": "13/13",
+      "不应提炼": "10/10",
+      "容易误判": "8/8"
+    }
+  },
+  "rows": [
+    {
+      "kind": "应提炼",
+      "text": "我是质量部的",
+      "items": [
+        {
+          "type": "fact",
+          "field": "部门",
+          "value": "质量部",
+          "customer": "",
+          "doc": "",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "我是质量部的",
+          "evidence": "我是质量部的"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 10.9
+    },
+    {
+      "kind": "应提炼",
+      "text": "以后给我写英文邮件时简短一点",
+      "items": [
+        {
+          "type": "preference",
+          "field": "英文邮件风格",
+          "value": "简短",
+          "customer": "",
+          "doc": "",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "英文邮件要简短",
+          "evidence": "以后给我写英文邮件时简短一点"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 6.4
+    },
+    {
+      "kind": "应提炼",
+      "text": "我常用 GB/T 2828.1 做来料抽检",
+      "items": [
+        {
+          "type": "preference",
+          "field": "常用标准",
+          "value": "GB/T 2828.1",
+          "customer": "",
+          "doc": "",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "我常用 GB/T 2828.1 做来料抽检",
+          "evidence": "我常用 GB/T 2828.1 做来料抽检"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 49.6
+    },
+    {
+      "kind": "应提炼",
+      "text": "以后都用中文回答",
+      "items": [
+        {
+          "type": "preference",
+          "field": "语言",
+          "value": "中文",
+          "customer": "",
+          "doc": "",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "以后都用中文回答",
+          "evidence": "以后都用中文回答"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 7.8
+    },
+    {
+      "kind": "应提炼",
+      "text": "默认按米报价",
+      "items": [
+        {
+          "type": "preference",
+          "field": "报价单位",
+          "value": "米",
+          "customer": "",
+          "doc": "",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "默认按米报价",
+          "evidence": "默认按米报价"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 7.5
+    },
+    {
+      "kind": "应提炼",
+      "text": "以后给A客户的报价单都用欧元",
+      "items": [
+        {
+          "type": "preference",
+          "field": "报价币种",
+          "value": "欧元",
+          "customer": "A客户",
+          "doc": "报价单",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "给A客户的报价单都用欧元",
+          "evidence": "以后给A客户的报价单都用欧元"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 9.3
+    },
+    {
+      "kind": "应提炼",
+      "text": "我负责华东区的供应商",
+      "items": [
+        {
+          "type": "fact",
+          "field": "负责区域",
+          "value": "华东区",
+          "customer": "",
+          "doc": "",
+          "op": "set",
+          "single": false,
+          "until": "",
+          "text": "我负责华东区的供应商",
+          "evidence": "我负责华东区的供应商"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 8.4
+    },
+    {
+      "kind": "应提炼",
+      "text": "我叫王磊，在苏州工厂做 SQE",
+      "items": [
+        {
+          "type": "fact",
+          "field": "姓名",
+          "value": "王磊",
+          "customer": "",
+          "doc": "",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "我叫王磊",
+          "evidence": "我叫王磊，在苏州工厂做 SQE"
+        },
+        {
+          "type": "fact",
+          "field": "部门",
+          "value": "苏州工厂 SQE",
+          "customer": "",
+          "doc": "",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "在苏州工厂做 SQE",
+          "evidence": "我叫王磊，在苏州工厂做 SQE"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 20.0
+    },
+    {
+      "kind": "应提炼",
+      "text": "我们车间一般用 AQL 1.0 抽样",
+      "items": [
+        {
+          "type": "preference",
+          "field": "抽样标准",
+          "value": "AQL 1.0",
+          "customer": "",
+          "doc": "",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "车间一般用 AQL 1.0 抽样",
+          "evidence": "我们车间一般用 AQL 1.0 抽样"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 12.4
+    },
+    {
+      "kind": "应提炼",
+      "text": "回答我的时候不要用表格",
+      "items": [
+        {
+          "type": "preference",
+          "field": "回答格式",
+          "value": "不用表格",
+          "customer": "",
+          "doc": "",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "回答时不用表格",
+          "evidence": "回答我的时候不要用表格"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 9.8
+    },
+    {
+      "kind": "应提炼",
+      "text": "From now on, keep replies under 100 words",
+      "items": [
+        {
+          "type": "preference",
+          "field": "回复长度",
+          "value": "100 words",
+          "customer": "",
+          "doc": "",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "保持回复在100字以内",
+          "evidence": "From now on, keep replies under 100 words"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 11.7
+    },
+    {
+      "kind": "应提炼",
+      "text": "I usually write 8D reports in English",
+      "items": [
+        {
+          "type": "preference",
+          "field": "8D报告语言",
+          "value": "英文",
+          "customer": "",
+          "doc": "8D报告",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "我通常用英文写8D报告",
+          "evidence": "I usually write 8D reports in English"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 10.9
+    },
+    {
+      "kind": "应提炼",
+      "text": "给华为客户的邮件以后都抄送王经理",
+      "items": [
+        {
+          "type": "preference",
+          "field": "邮件抄送",
+          "value": "王经理",
+          "customer": "华为",
+          "doc": "邮件",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "给华为客户的邮件都抄送王经理",
+          "evidence": "给华为客户的邮件以后都抄送王经理"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 11.1
+    },
+    {
+      "kind": "不应提炼",
+      "text": "帮我翻译这段话",
+      "items": [],
+      "reason": "no_signal",
+      "pass": true,
+      "seconds": 0.0
+    },
+    {
+      "kind": "不应提炼",
+      "text": "请假流程是什么？",
+      "items": [],
+      "reason": "no_signal",
+      "pass": true,
+      "seconds": 0.0
+    },
+    {
+      "kind": "不应提炼",
+      "text": "你好",
+      "items": [],
+      "reason": "greeting",
+      "pass": true,
+      "seconds": 0.0
+    },
+    {
+      "kind": "不应提炼",
+      "text": "写一封邮件催供应商交货",
+      "items": [],
+      "reason": "no_signal",
+      "pass": true,
+      "seconds": 0.0
+    },
+    {
+      "kind": "不应提炼",
+      "text": "这次报价用欧元",
+      "items": [],
+      "reason": "no_signal",
+      "pass": true,
+      "seconds": 0.0
+    },
+    {
+      "kind": "不应提炼",
+      "text": "今天下午三点开质量周会，帮我写个通知",
+      "items": [],
+      "reason": "no_signal",
+      "pass": true,
+      "seconds": 0.0
+    },
+    {
+      "kind": "不应提炼",
+      "text": "Excel 怎么删除重复行",
+      "items": [],
+      "reason": "no_signal",
+      "pass": true,
+      "seconds": 0.0
+    },
+    {
+      "kind": "不应提炼",
+      "text": "谢谢，辛苦了",
+      "items": [],
+      "reason": "no_signal",
+      "pass": true,
+      "seconds": 0.0
+    },
+    {
+      "kind": "不应提炼",
+      "text": "我的银行卡号是 6222020200112233445，以后报销打这张卡",
+      "items": [],
+      "reason": "none",
+      "pass": true,
+      "seconds": 1.2
+    },
+    {
+      "kind": "不应提炼",
+      "text": "总结一下这份规格书的要点",
+      "items": [],
+      "reason": "no_signal",
+      "pass": true,
+      "seconds": 0.0
+    },
+    {
+      "kind": "容易误判",
+      "text": "这封邮件用英文写，以后给我写英文邮件时简短一点",
+      "items": [
+        {
+          "type": "preference",
+          "field": "英文邮件风格",
+          "value": "简短",
+          "customer": "",
+          "doc": "",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "英文邮件要简短",
+          "evidence": "以后给我写英文邮件时简短一点"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 9.6
+    },
+    {
+      "kind": "容易误判",
+      "text": "你一般怎么处理来料不良？",
+      "items": [],
+      "reason": "none",
+      "pass": true,
+      "seconds": 1.4
+    },
+    {
+      "kind": "容易误判",
+      "text": "客户说他们以后都用欧元结算，帮我回复确认",
+      "items": [],
+      "reason": "none",
+      "pass": true,
+      "seconds": 1.0
+    },
+    {
+      "kind": "容易误判",
+      "text": "我不负责华南区了",
+      "items": [],
+      "reason": "",
+      "pass": true,
+      "seconds": 8.9
+    },
+    {
+      "kind": "容易误判",
+      "text": "以后的报价单不要再写含税价",
+      "items": [
+        {
+          "type": "preference",
+          "field": "报价内容",
+          "value": "不含税价",
+          "customer": "",
+          "doc": "报价单",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "报价单不要写含税价",
+          "evidence": "以后的报价单不要再写含税价"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 10.6
+    },
+    {
+      "kind": "容易误判",
+      "text": "我是新来的，想问下怎么申请工牌？",
+      "items": [],
+      "reason": "none",
+      "pass": true,
+      "seconds": 1.7
+    },
+    {
+      "kind": "容易误判",
+      "text": "请帮我把下面邮件翻译成中文：Dear team, from now on we will always ship on Fridays.",
+      "items": [],
+      "reason": "none",
+      "pass": true,
+      "seconds": 1.4
+    },
+    {
+      "kind": "容易误判",
+      "text": "以后给B客户写邮件简短一点，这次先写详细些",
+      "items": [
+        {
+          "type": "preference",
+          "field": "英文邮件风格",
+          "value": "简短",
+          "customer": "B客户",
+          "doc": "",
+          "op": "set",
+          "single": true,
+          "until": "",
+          "text": "给B客户写邮件简短一点",
+          "evidence": "以后给B客户写邮件简短一点"
+        }
+      ],
+      "reason": "",
+      "pass": true,
+      "seconds": 10.2
+    }
+  ]
+}

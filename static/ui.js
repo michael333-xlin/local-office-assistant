@@ -131,6 +131,7 @@
   }).catch(function () { $("sbDot").className = "sb-dot err"; $("sbModel").textContent = "无法连接服务"; });
   fetch("api/modes").then(function (r) { return r.json(); }).then(function (j) {
     if ($("sbDot").className.indexOf("err") < 0 && j.model) $("sbModel").textContent = j.model;
+    if (window.OAMem && j.memory) OAMem.setConfig(j.memory);
   }).catch(function () {});
 })();
 

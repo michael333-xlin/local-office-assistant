@@ -22,6 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from extract import SUPPORTED, ExtractError, extract_pages, extract_text, table_rows
+import memory_extract
 from kb import KnowledgeBase, split_chunks
 from records import Records
 from vectors import Embedder
@@ -70,6 +71,15 @@ DEFAULT_CONFIG = {
     # 记忆：保存在员工浏览器里，提问时随请求带来，只用于本次回答
     "chat_memory_items": 20,
     "chat_memory_chars": 800,
+    # 记忆候选自动提炼与合并提醒（第二期）。提炼只在员工浏览器里保存为“待确认”，服务器不保存
+    "memory_auto_extract": True,
+    "memory_extract_model": "",          # 留空用 model
+    "memory_remind_min": 3,              # 未提醒过的待确认候选达到几条可以提醒
+    "memory_remind_wait_hours": 48,      # 或者最早一条已等待多少小时
+    "memory_remind_cooldown_hours": 72,  # 两次提醒至少间隔多少小时（本机所有聊天和窗口共用）
+    "memory_ignore_days": 30,            # 忽略某条建议后，多少天内不再建议同一内容
+    "memory_review_days": 180,           # 记忆超过多少天在记忆页提示复核
+    "memory_blocked_patterns": [],       # 额外禁止保存的内容（正则），默认已排除密码、证件、银行卡、工资等
     "record_questions": True,
     "spec_chunk_chars": 3500,
     "spec_max_chars": 80000,
@@ -592,7 +602,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/modes":
             modes = [{"id": k, "label": v["label"], "desc": v["desc"], "placeholder": v["placeholder"],
                       "langs": v.get("langs", [])} for k, v in MODES.items()]
-            return self.send_json({"modes": modes, "model": CONFIG["model"],
+            mem = {k[len("memory_"):]: CONFIG[k] for k in ("memory_auto_extract", "memory_remind_min",
+                   "memory_remind_wait_hours", "memory_remind_cooldown_hours", "memory_ignore_days", "memory_review_days")}
+            return self.send_json({"modes": modes, "model": CONFIG["model"], "memory": mem,
                                    "max_input_chars": CONFIG["max_input_chars"],
                                    "max_upload_mb": CONFIG["max_upload_mb"]})
         if path == "/api/health":
@@ -647,6 +659,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.handle_chat()
         if path == "/api/feedback":
             return self.handle_feedback()
+        if path == "/api/memory/extract":
+            return self.handle_memory_extract()
         if path == "/api/chat/title":
             return self.handle_chat_title()
         if path == "/api/chat/file":
@@ -994,6 +1008,53 @@ class Handler(BaseHTTPRequestHandler):
         if not title:
             return self.send_json({"error": "标题生成失败"}, 502)
         return self.send_json({"title": title})
+
+    def ollama_once(self, model, messages, options, fmt=None, timeout=90):
+        """不流式调用一次模型，返回回复文字。"""
+        payload = {"model": model, "stream": False, "keep_alive": CONFIG["keep_alive"], "options": options,
+                   "messages": messages}
+        if fmt:
+            payload["format"] = fmt
+        if CONFIG.get("think") is not None:
+            payload["think"] = False
+        for attempt in (1, 2):
+            conn, prefix = ollama_connection(timeout=timeout)
+            conn.request("POST", prefix + "/api/chat", body=json.dumps(payload).encode("utf-8"),
+                         headers={"Content-Type": "application/json"})
+            resp = conn.getresponse()
+            body = resp.read().decode("utf-8", "replace")
+            conn.close()
+            if resp.status == 200:
+                return (json.loads(body).get("message") or {}).get("content", "")
+            if attempt == 1 and "think" in payload and "think" in body:
+                payload.pop("think")
+                continue
+            raise RuntimeError("HTTP %s %s" % (resp.status, body[:200]))
+
+    def handle_memory_extract(self):
+        """从员工本轮自己说的话里提炼记忆候选（不保存、不记录原文）。"""
+        try:
+            data = self.read_json()
+        except (ValueError, UnicodeDecodeError):
+            return self.send_json({"error": "请求格式错误"}, 400)
+        if not CONFIG.get("memory_auto_extract", True):
+            return self.send_json({"items": [], "reason": "disabled"})
+        text = str(data.get("text", ""))[:CONFIG["chat_max_input_chars"]]
+        model = str(CONFIG.get("memory_extract_model") or "").strip() or CONFIG["model"]
+        started = time.time()
+
+        def chat(messages):
+            return self.ollama_once(model, messages, {"temperature": 0, "num_predict": 400, "num_ctx": 4096}, fmt="json")
+
+        try:
+            items, reason = memory_extract.extract(text, chat, CONFIG.get("memory_blocked_patterns") or [])
+        except Exception as e:  # noqa: BLE001
+            log("memory extract failed: %s" % e)
+            return self.send_json({"items": [], "reason": "error"})
+        if reason not in ("greeting", "no_signal", "too_long"):
+            log("memory extract in=%d out=%d reason=%s %.1fs" % (len(text), len(items), reason or "ok",
+                                                               time.time() - started))
+        return self.send_json({"items": items, "reason": reason})
 
     def handle_chat_file(self):
         """AI 助手上传文件：提取文字后返回给页面，文件本身不保存。"""

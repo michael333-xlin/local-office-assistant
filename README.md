@@ -28,7 +28,7 @@ Employees often paste internal emails and documents into public AI websites, whe
 
 | Module · 模块 | Description · 说明 | Status · 状态 |
 |---|---|---|
-| **AI Assistant**<br>AI 办公助手 | Answers questions on leave, working hours, expenses, products, etc. from company documents. Sources and original files are shown only for documents the admin allows. Employees rate answers with thumbs up / down. Code blocks with copy, response time and token counts, file upload (PDF / Word / Excel / TXT, text only, not stored), and saved conversations in the browser with auto titles, pin, rename, export and delete. Memory: say "remember …" or add notes on the Memory page; answers show which memories were used, with a global and a per-conversation switch.<br>依据员工手册、规章制度和产品手册回答问题。管理员可按文档决定是否显示来源和原文件。员工可对回答点赞或点踩。支持代码框和一键复制、显示用时与 token 数、上传文件提问（只提取文字，不保存文件），对话保存在本机浏览器，可自动生成标题、置顶、改名、导出、删除。记忆：对话里说“记住……”或在记忆页手动添加，回答下方标注用到了哪条记忆，可整体暂停或只对当前对话关闭。 | Available · 已完成 |
+| **AI Assistant**<br>AI 办公助手 | Answers questions on leave, working hours, expenses, products, etc. from company documents. Sources and original files are shown only for documents the admin allows. Employees rate answers with thumbs up / down. Code blocks with copy, response time and token counts, file upload (PDF / Word / Excel / TXT, text only, not stored), and saved conversations in the browser with auto titles, pin, rename, export and delete. Memory: say "remember …" or add notes on the Memory page; answers show which memories were used, with a global and a per-conversation switch. Other useful details are suggested in the background and collected under "To confirm"; a small, skippable bubble asks at most once every few days, and nothing is saved until you choose.<br>依据员工手册、规章制度和产品手册回答问题。管理员可按文档决定是否显示来源和原文件。员工可对回答点赞或点踩。支持代码框和一键复制、显示用时与 token 数、上传文件提问（只提取文字，不保存文件），对话保存在本机浏览器，可自动生成标题、置顶、改名、导出、删除。记忆：对话里说“记住……”或在记忆页手动添加，回答下方标注用到了哪条记忆，可整体暂停或只对当前对话关闭。其他可能有用的信息会在后台提炼到“待确认”，攒够几条后用一个可跳过的小气泡合并提醒，几天最多一次，只有你选了才保存。 | Available · 已完成 |
 | **Email Assistant**<br>邮件助手 | Two tabs: auto-translate (with an optional key-points summary), and email generation: write a new email from a prompt or reply to a customer email, with optional sender and customer details.<br>两个标签：自动翻译（可只看要点），邮件生成（按提示写新邮件或回复客户来信，可选填发件人和客户信息）。 | Available · 已完成 |
 | **Spec Extractor**<br>规格书要点 | Upload a customer specification (PDF / Word, Chinese or English) and get a table of requirements, exportable to Excel.<br>上传客户规格书（PDF / Word，中英文均可），生成可导出 Excel 的要求清单。 | Available · 已完成 |
 | **Knowledge Base**<br>资料库 | Admin console for documents, company info, glossary, email rules, skills, answer feedback and unanswered questions.<br>管理参考文档、公司信息、术语表、邮件要求、Skill，查看回答反馈和未答问题。 | Available · 已完成 |
@@ -112,6 +112,7 @@ Private settings such as `admin_password` can go in `config.local.json` (git-ign
   - [x] Hybrid keyword + vector search with `bge-m3` · 关键词 + 向量混合检索
   - [x] Chat: code blocks, file upload, saved conversations, auto titles, usage stats · AI 助手：代码框、文件上传、对话记录、自动标题、用量统计
   - [x] Memory (phase 1): manual edit, explicit "remember", source shown, pause switches · 记忆第一期：手动增删改、明说时记住、标注来源、暂停开关
+  - [x] Memory (phase 2): background suggestions, merged reminder bubble, to-confirm list · 记忆第二期：后台提炼候选、合并提醒气泡、待确认列表（阈值见 `config.json` 的 `memory_remind_*`）
   - [x] Private settings in git-ignored `config.local.json` · 私有配置放在不提交的 `config.local.json`
   - [ ] Article-level chunking · 按条款切片
   - [ ] Retrieval evaluation set (keyword vs hybrid) · 检索评测题库（关键词与混合检索对比）
@@ -123,7 +124,7 @@ Private settings such as `admin_password` can go in `config.local.json` (git-ign
 
 Deploy on the intranet only. The server log never contains chat or email content, and files sent to the spec extractor are not stored. To help admins improve the knowledge base, rated answers and unanswered questions are saved with the question text in `data/`; set `record_questions` to `false` to turn this off, or clear the records in the admin console. Uploaded documents, including original files, are stored in `data/`; restrict access and back it up. Employees can open original files only for documents whose sources are shown. Files uploaded in the AI assistant are read for text only and not stored; chat history is kept only in each employee's browser. AI answers may be wrong; verify important details.
 
-仅在内网部署。运行日志不记录对话和邮件内容，规格书要点上传的文件不会保存。为便于管理员补充资料，员工评价过的回答和未答出的问题会连同提问原文保存在 `data/`，可将 `record_questions` 设为 `false` 关闭，也可在后台随时清空。上传的资料（含原文件）保存在 `data/` 目录，请控制权限并定期备份。只有设置为显示来源的文档，员工才能打开原文件。AI 助手中上传的文件只提取文字，不会保存；对话记录和记忆只保存在员工自己的浏览器中，记忆只在提问时随请求临时使用，服务器不保存、日志不记录。AI 回答可能有误，重要信息请人工核对。
+仅在内网部署。运行日志不记录对话和邮件内容，规格书要点上传的文件不会保存。为便于管理员补充资料，员工评价过的回答和未答出的问题会连同提问原文保存在 `data/`，可将 `record_questions` 设为 `false` 关闭，也可在后台随时清空。上传的资料（含原文件）保存在 `data/` 目录，请控制权限并定期备份。只有设置为显示来源的文档，员工才能打开原文件。AI 助手中上传的文件只提取文字，不会保存；对话记录和记忆只保存在员工自己的浏览器中，记忆只在提问时随请求临时使用，服务器不保存、日志不记录；自动提炼只把员工本轮的话发给本机模型，结果直接返回浏览器，服务器同样不保存。AI 回答可能有误，重要信息请人工核对。
 
 ## License · 许可证
 

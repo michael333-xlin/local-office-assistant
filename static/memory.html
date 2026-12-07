@@ -35,6 +35,18 @@
   .mi.editing .acts { display: none; }
   .mi textarea { width: 100%; resize: none; line-height: 1.6; font-size: 15px; }
   .mi .ed { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .sec { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 13px; color: var(--faint); }
+  .sec b { color: var(--text); font-weight: 600; font-size: 14px; }
+  .sec .grow { flex: 1; }
+  .pend { padding: 12px; border-radius: var(--r-lg); margin-bottom: 26px; animation: rise .5s var(--ease) both; }
+  .pend .sec { margin: 2px 4px 10px; }
+  .tag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 980px; font-size: 11.5px; background: rgba(255,255,255,.7); color: var(--muted); box-shadow: inset 0 0 0 1px var(--hair); }
+  .tag.warn { color: var(--orange); background: rgba(255,240,225,.75); }
+  .tag.lilac { color: var(--mist-lilac); }
+  .mi .note { margin-top: 8px; padding: 8px 10px; border-radius: 12px; font-size: 13px; color: var(--muted); background: rgba(255,255,255,.5); box-shadow: var(--rim);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .mi .note .grow { flex: 1; min-width: 120px; }
+  .mi.dim .tx { color: var(--muted); }
   .empty { text-align: center; color: var(--faint); font-size: 14px; padding: 48px 0; }
   .toast { position: fixed; left: 50%; bottom: 28px; z-index: 70; display: flex; align-items: center; gap: 14px; padding: 9px 10px 9px 18px; border-radius: 980px; font-size: 13.5px;
     background: var(--lg-bg); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-shadow), 0 0 0 1px var(--lg-edge);
@@ -49,16 +61,18 @@
   <div class="ph">
     <h1>记忆</h1><span class="grow"></span>
     <label class="sw"><input type="checkbox" class="toggle" id="onSw" checked>启用</label>
+    <label class="sw" title="每轮回答后在后台找出可能值得记住的信息，放进“待确认”"><input type="checkbox" class="toggle" id="autoSw" checked>自动提炼</label>
     <button type="button" class="btn sm" id="impBtn">导入</button>
     <button type="button" class="btn sm" id="expBtn">导出</button>
     <input type="file" id="impFile" accept=".json,application/json" hidden>
   </div>
-  <p class="sub">AI 助手回答时会参考这里的内容。在对话里说“记住……”或“以后都……”也会记到这里。只保存在本机浏览器。</p>
+  <p class="sub">说“记住……”会直接保存；其他可能有用的信息先放进“待确认”，由你决定。只保存在本机浏览器。</p>
   <div class="paused" id="paused" hidden>记忆已暂停：提问时不会带入，也不会记住新内容。</div>
   <div class="add glass">
     <textarea class="field" id="newText" rows="1" maxlength="200" placeholder="添加一条，例如：我在质检部，回答请先给结论"></textarea>
     <button type="button" class="btn primary" id="addBtn">添加</button>
   </div>
+  <div class="pend glass" id="pend" hidden></div>
   <div class="list" id="list"></div>
 </div></div></div></div>
 </div>
@@ -83,23 +97,76 @@
       return titles[s.conv] ? '<a href="chat" data-conv="' + esc(s.conv) + '">来自对话“' + esc(t) + "”</a>" : "<span>来自对话“" + esc(t) + "”</span>";
     }
     if (s.kind === "import") return "<span>导入</span>";
+    if (s.kind === "auto") {
+      var tt = titles[s.conv] || s.title || "对话";
+      return (titles[s.conv] ? '<a href="chat" data-conv="' + esc(s.conv) + '">' : "<span>") + "从对话“" + esc(tt) + "”中确认" + (titles[s.conv] ? "</a>" : "</span>");
+    }
     return "<span>手动添加</span>";
   }
-  function draw(anim) {
-    var a = OAMem.all().filter(function (m) { return m.status === "active"; }).sort(function (x, y) { return (y.created || 0) - (x.created || 0); });
-    listEl.innerHTML = a.length ? a.map(function (m, i) {
-      return '<div class="mi glass" id="' + esc(m.id) + '" data-id="' + esc(m.id) + '"' + (anim ? ' style="--d:' + Math.min(i, 8) * 0.03 + 's"' : ' style="animation:none"') + ">" +
-        '<div class="tx">' + esc(m.text) + '</div><div class="meta">' + srcHtml(m) + "<span>" + when(m.created) + "</span>" +
-        (m.uses ? "<span>用过 " + m.uses + " 次</span>" : "") +
-        '<span class="acts"><button type="button" data-edit>编辑</button><button type="button" class="del" data-del>删除</button></span></div></div>';
-    }).join("") : '<div class="empty">还没有记忆</div>';
+  function tags(m) {
+    var t = [];
+    if (m.customer || m.doc) t.push('<span class="tag lilac">仅' + esc([m.customer, m.doc].filter(Boolean).join(" · ")) + "</span>");
+    if (m.until) t.push('<span class="tag' + (OAMem.expired(m) ? " warn" : "") + '">' + (OAMem.expired(m) ? "已到期" : "到 " + esc(m.until)) + "</span>");
+    return t.join("");
   }
+  function notes(m) {
+    if (m.status === "paused") {
+      return '<div class="note"><span class="grow">你提到“' + esc(m.pauseEvidence || "") + "”，已暂停引用这条。</span>" +
+        '<button type="button" class="btn sm" data-keep>原记忆仍有效</button><button type="button" class="btn sm danger" data-drop>确认移除</button></div>';
+    }
+    if (OAMem.needsReview(m)) {
+      return '<div class="note"><span class="grow">这条已经很久了，还准确吗？</span><button type="button" class="btn sm" data-reviewed>仍有效</button></div>';
+    }
+    return "";
+  }
+  function draw(anim) {
+    var a = OAMem.all().filter(function (m) { return m.status === "active" || m.status === "paused"; }).sort(function (x, y) {
+      return (y.status === "paused") - (x.status === "paused") || (y.created || 0) - (x.created || 0);
+    });
+    listEl.innerHTML = a.length ? a.map(function (m, i) {
+      return '<div class="mi glass' + (m.status === "paused" || OAMem.expired(m) ? " dim" : "") + '" id="' + esc(m.id) + '" data-id="' + esc(m.id) + '"' + (anim ? ' style="--d:' + Math.min(i, 8) * 0.03 + 's"' : ' style="animation:none"') + ">" +
+        '<div class="tx">' + esc(m.text) + '</div><div class="meta">' + srcHtml(m) + "<span>" + when(m.created) + "</span>" +
+        (m.uses ? "<span>用过 " + m.uses + " 次</span>" : "") + tags(m) +
+        '<span class="acts"><button type="button" data-edit>编辑</button><button type="button" class="del" data-del>删除</button></span></div>' + notes(m) + "</div>";
+    }).join("") : '<div class="empty">还没有记忆</div>';
+    drawPend();
+  }
+  // 待确认：自动提炼出来、还没确认的候选（提醒过与否都在这里）
+  var pendEl = $("pend");
+  function drawPend() {
+    var p = OAMem.pending().sort(function (x, y) { return y.created - x.created; });
+    pendEl.hidden = !p.length;
+    if (!p.length) { pendEl.innerHTML = ""; return; }
+    pendEl.innerHTML = '<div class="sec"><b>待确认</b><span>' + p.length + ' 条 · 只有点“记住”的才会生效</span><span class="grow"></span>' +
+      '<button type="button" class="btn sm primary" data-okall>记住所选</button></div>' + p.map(function (c) { return OAMem.candHtml(c, { check: true }); }).join("");
+  }
+  pendEl.addEventListener("click", function (e) {
+    var t = e.target, row = t.closest(".cand");
+    function settle(r) { r.classList.add("done"); setTimeout(function () { draw(); }, 260); }
+    if (t.closest("[data-okall]")) {
+      var any = false;
+      Array.prototype.forEach.call(pendEl.querySelectorAll(".cand"), function (r) {
+        if (r.querySelector(".cand-ck").checked) { OAMem.confirm(r.dataset.cid, r.querySelector(".cand-t").value); r.classList.add("done"); any = true; }
+      });
+      if (any) setTimeout(function () { draw(); }, 260);
+      return;
+    }
+    if (!row) return;
+    if (t.closest("[data-ev]")) { var ul = row.querySelector(".cand-ev"); ul.hidden = !ul.hidden; return; }
+    if (t.closest("[data-ok]")) { OAMem.confirm(row.dataset.cid, row.querySelector(".cand-t").value); settle(row); return; }
+    if (t.closest("[data-no]")) { OAMem.ignore(row.dataset.cid); settle(row); }
+  });
+  pendEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.classList.contains("cand-t")) { e.preventDefault(); e.target.closest(".cand").querySelector("[data-ok]").click(); }
+  });
   function drawOn() {
     var on = OAMem.enabled();
     $("onSw").checked = on; $("paused").hidden = on; $("wrap").classList.toggle("off", !on);
+    $("autoSw").checked = OAMem.autoOn(); $("autoSw").disabled = !OAMem.config.autoExtract;
   }
 
   $("onSw").onchange = function () { OAMem.setEnabled(this.checked); drawOn(); };
+  $("autoSw").onchange = function () { OAMem.setAuto(this.checked); drawOn(); };
 
   var newText = $("newText");
   function grow(t) { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; }
@@ -138,7 +205,7 @@
     ta.value = m.text; grow(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
     ta.addEventListener("input", function () { grow(ta); });
     function done(ok) {
-      if (ok && ta.value.trim()) OAMem.update(m.id, ta.value);
+      if (ok && ta.value.trim() && ta.value.trim() !== m.text && !OAMem.update(m.id, ta.value, m.updated)) toast("这条刚在其他窗口改过，已显示最新内容");
       editing = null; draw();
     }
     ta.addEventListener("keydown", function (e) {
@@ -157,6 +224,9 @@
     var c = e.target.closest("[data-conv]");
     if (c) { try { sessionStorage.setItem("oa_cur", c.dataset.conv); } catch (err) {} return; }
     if (e.target.closest("[data-edit]")) return edit(row, m);
+    if (e.target.closest("[data-keep]")) { OAMem.patch(m.id, { status: "active", pausedAt: undefined, pauseEvidence: undefined }); draw(); return; }
+    if (e.target.closest("[data-drop]")) { row.classList.add("gone"); setTimeout(function () { OAMem.remove(m.id); draw(); toast("已移除"); }, 220); return; }
+    if (e.target.closest("[data-reviewed]")) { OAMem.patch(m.id, { reviewed: Date.now() }); draw(); return; }
     if (e.target.closest("[data-del]")) {
       var idx = all.indexOf(m);
       row.classList.add("gone");
