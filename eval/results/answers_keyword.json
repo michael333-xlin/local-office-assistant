@@ -1,0 +1,92 @@
+[
+ {
+  "q": "老婆生孩子我能休几天？",
+  "answer": "公司资料中没有找到相关规定。建议您咨询人事部或相关部门以获取准确信息。",
+  "refs": [],
+  "secs": 2.0,
+  "prompt_tokens": 263
+ },
+ {
+  "q": "奶奶走了能请几天假？",
+  "answer": "公司资料中没有找到相关规定。建议您咨询人事部或相关部门，以了解具体的请假政策和流程。",
+  "refs": [],
+  "secs": 2.1,
+  "prompt_tokens": 263
+ },
+ {
+  "q": "连着三天没来上班也没打招呼，会被开吗？",
+  "answer": "如果员工连续三天没来上班也没有打招呼，公司将视为旷工。根据公司规定，未获批准的逾期天数按旷工处理 [资料3]。具体处理方式将依据公司相关人事管理制度执行，建议及时与人事部联系了解详细情况。",
+  "refs": [
+   "第十一条 申请方式\n员工因生病或非因工负",
+   "累计工作已满一年不满十年的，年休假五天；",
+   "员工参加公司组织或认可的公益志愿活动的，"
+  ],
+  "secs": 8.8,
+  "prompt_tokens": 1261
+ },
+ {
+  "q": "婚假期间赶上国庆，天数怎么算？",
+  "answer": "根据公司规定，婚假按自然日计算，期间遇周末不顺延 [资料2]。因此，如果婚假期间赶上国庆假期，国庆假期的天数将被计入婚假总天数中，不会额外增加婚假天数。",
+  "refs": [
+   "员工因私人事务必须本人亲自处理的，可申请",
+   "婚假、丧假、产假、陪产假按自然日计算，期",
+   "示例科技有限公司 员工请假管理制度\n（本",
+   "怀孕女员工在劳动时间内进行产前检查，所需"
+  ],
+  "secs": 9.9,
+  "prompt_tokens": 1595
+ },
+ {
+  "q": "外婆在外地去世，我要回老家，最多能请几天？回来要交什么？",
+  "answer": "根据公司规定，如果您的外婆（属于配偶的父母）在外地去世，您可申请丧假 **3天** [资料3]。如果需要前往外地料理丧事，还可以根据路程远近申请 **1至3天** 的路程假，但需提供 **交通票据** 作为证明 [资料3]。\n\n请提前与直属主管沟通并提交相关证明材料。",
+  "refs": [
+   "第十一条 申请方式\n员工因生病或非因工负",
+   "累计工作已满一年不满十年的，年休假五天；",
+   "怀孕女员工在劳动时间内进行产前检查，所需"
+  ],
+  "secs": 8.1,
+  "prompt_tokens": 1292
+ },
+ {
+  "q": "How many days of paternity leave do I get?",
+  "answer": "I couldn't find this in the company documents. Please consult the Human Resources Department for information regarding paternity leave policies.",
+  "refs": [],
+  "secs": 2.3,
+  "prompt_tokens": 267
+ },
+ {
+  "q": "I worked overtime last Saturday with approval. How long do I have to use the time off?",
+  "answer": "I couldn't find this in the company documents. Please consult the HR department for information regarding overtime and time-off policies.",
+  "refs": [],
+  "secs": 2.2,
+  "prompt_tokens": 275
+ },
+ {
+  "q": "病假能请半天吗？",
+  "answer": "根据公司规定，年休假可以分段使用，最小使用单位为半天 [资料1]。但关于病假是否能请半天，公司资料中没有找到相关规定。建议您咨询人事部或相关部门了解具体政策。",
+  "refs": [
+   "累计工作已满一年不满十年的，年休假五天；",
+   "第十一条 申请方式\n员工因生病或非因工负",
+   "婚假、丧假、产假、陪产假按自然日计算，期",
+   "示例科技有限公司 员工请假管理制度\n（本"
+  ],
+  "secs": 9.5,
+  "prompt_tokens": 1570
+ },
+ {
+  "q": "公司有没有股票期权？",
+  "answer": "公司资料中没有找到相关规定。建议您咨询人事部或相关部门以获取更准确的信息。",
+  "refs": [],
+  "secs": 2.0,
+  "prompt_tokens": 261
+ },
+ {
+  "q": "试用期员工能休年假吗？",
+  "answer": "试用期员工不享受年休假 [资料1]。",
+  "refs": [
+   "累计工作已满一年不满十年的，年休假五天；"
+  ],
+  "secs": 2.9,
+  "prompt_tokens": 615
+ }
+]

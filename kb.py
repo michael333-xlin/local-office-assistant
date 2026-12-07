@@ -17,6 +17,8 @@ import time
 import uuid
 from collections import Counter
 
+from vectors import dot, text_key
+
 CJK = "一-鿿"
 CJK_RUN_RE = re.compile("[%s]+" % CJK)
 WORD_RE = re.compile(r"[a-z0-9][a-z0-9\-\.]*[a-z0-9]|[a-z0-9]")
@@ -77,7 +79,7 @@ def _read_json(path, default):
 
 
 class KnowledgeBase:
-    def __init__(self, data_dir, chunk_size=500):
+    def __init__(self, data_dir, chunk_size=500, embedder=None, vec_min_score=0.5, vec_weight=0.6):
         self.dir = data_dir
         self.docs_dir = os.path.join(data_dir, "docs")
         self.files_dir = os.path.join(data_dir, "files")  # 上传的原始文件，供员工查看（仅限允许显示来源的文档）
@@ -89,7 +91,30 @@ class KnowledgeBase:
         self.docs = _read_json(os.path.join(data_dir, "docs.json"), [])
         self.settings = _read_json(os.path.join(data_dir, "settings.json"), {"instructions": ""})
         self.skills = _read_json(os.path.join(data_dir, "skills.json"), [])
+        # 向量检索（可选）：embedder 为 None 或嵌入模型不可用时只用关键词检索
+        self.embedder = embedder if (embedder is not None and embedder.enabled) else None
+        self.vec_min_score = float(vec_min_score)
+        self.vec_weight = float(vec_weight)
+        self._embed_event = threading.Event()
+        if self.embedder:
+            threading.Thread(target=self._embed_worker, daemon=True).start()
         self._build_index()
+
+    # ------------------------------------------------------------ 后台计算向量
+    def _embed_worker(self):
+        """资料变动后为新片段计算向量；嵌入模型暂不可用时每 5 分钟重试一次。"""
+        while True:
+            self._embed_event.wait(300)
+            self._embed_event.clear()
+            with self.lock:
+                texts = [c["text"] for c in self.chunks]
+            try:
+                self.embedder.fill(texts)
+                keys = set(text_key(t) for t in texts)
+                if set(self.embedder.vecs) - keys:  # 清理已删除文档的向量
+                    self.embedder.save(keep_keys=keys)
+            except Exception as e:  # noqa: BLE001
+                self.embedder.log("embed worker error: %s" % e)
 
     # ------------------------------------------------------------ 保存
     def _save_glossary(self):
@@ -291,16 +316,23 @@ class KnowledgeBase:
             for c in split_chunks(text, self.chunk_size):
                 tf = Counter(tokenize(c))
                 chunks.append({"doc": d["name"], "doc_id": d["id"], "text": c, "tf": tf, "len": sum(tf.values()) or 1,
-                               "show": d.get("show_source", True)})
+                               "show": d.get("show_source", True), "key": text_key(c)})
         df = Counter()
         for c in chunks:
             df.update(c["tf"].keys())
         self.chunks = chunks
         self.df = df
         self.avgdl = (sum(c["len"] for c in chunks) / len(chunks)) if chunks else 1.0
+        if self.embedder:
+            self._embed_event.set()
 
     def search(self, query, top_k=3, min_score=3.0, max_chars=1800, rel=0.5):
-        """BM25 检索与原文最相关的文档片段。"""
+        """检索与原文最相关的文档片段。
+
+        有向量时为混合检索：关键词（BM25）命中或语义相似度够高的片段都进入候选，
+        按 vec_weight * 余弦相似度 + (1 - vec_weight) * 归一化 BM25 排序；
+        没有向量（嵌入模型未下载/不可用）时与原来的纯 BM25 检索完全一致。
+        """
         with self.lock:
             chunks, df, avgdl = self.chunks, self.df, self.avgdl
         if not chunks:
@@ -308,7 +340,7 @@ class KnowledgeBase:
         n = len(chunks)
         q = set(tokenize(query))
         k1, b = 1.5, 0.75
-        scored = []
+        bm25 = []
         for c in chunks:
             s = 0.0
             tf = c["tf"]
@@ -318,20 +350,53 @@ class KnowledgeBase:
                     continue
                 idf = math.log(1 + (n - df[t] + 0.5) / (df[t] + 0.5))
                 s += idf * f * (k1 + 1) / (f + k1 * (1 - b + b * c["len"] / avgdl))
-            if s > 0:
-                scored.append((s, c))
-        if not scored:
-            return []
-        scored.sort(key=lambda x: -x[0])
-        top = scored[0][0]
+            bm25.append(s)
+
+        qvec = self.embedder.embed_query(query) if self.embedder else None
+        sims = None
+        if qvec is not None:
+            sims = []
+            for c in chunks:
+                v = self.embedder.get(c["key"])
+                sims.append(dot(qvec, v) if v is not None and len(v) == len(qvec) else None)
+            if all(x is None for x in sims):
+                sims = None
+
+        top = max(bm25)
+        if sims is None:
+            # 纯关键词检索（原逻辑）
+            if top <= 0:
+                return []
+            scored = sorted(((s, c) for s, c in zip(bm25, chunks) if s > 0), key=lambda x: -x[0])
+            out, used = [], 0
+            for s, c in scored[:top_k]:
+                if s < min_score or s < top * rel:
+                    break
+                if used + len(c["text"]) > max_chars and out:
+                    break
+                out.append({"doc": c["doc"], "doc_id": c["doc_id"], "text": c["text"], "score": round(s, 1),
+                            "show": c["show"]})
+                used += len(c["text"])
+            return out
+
+        # 混合检索
+        w = self.vec_weight
+        best_sim = max(x for x in sims if x is not None)
+        cands = []
+        for s, sim, c in zip(bm25, sims, chunks):
+            kw_ok = top > 0 and s >= min_score and s >= top * rel
+            vec_ok = sim is not None and sim >= self.vec_min_score and sim >= best_sim - 0.15
+            if not (kw_ok or vec_ok):
+                continue
+            score = w * (sim or 0.0) + (1 - w) * (s / top if top > 0 else 0.0)
+            cands.append((score, s, sim, c))
+        cands.sort(key=lambda x: -x[0])
         out, used = [], 0
-        for s, c in scored[:top_k]:
-            if s < min_score or s < top * rel:
-                break
+        for score, s, sim, c in cands[:top_k]:
             if used + len(c["text"]) > max_chars and out:
                 break
-            out.append({"doc": c["doc"], "doc_id": c["doc_id"], "text": c["text"], "score": round(s, 1),
-                        "show": c["show"]})
+            out.append({"doc": c["doc"], "doc_id": c["doc_id"], "text": c["text"], "score": round(score, 3),
+                        "bm25": round(s, 1), "sim": round(sim, 3) if sim is not None else None, "show": c["show"]})
             used += len(c["text"])
         return out
 
@@ -435,5 +500,8 @@ class KnowledgeBase:
             return {"terms": len(self.glossary), "docs": len(self.docs),
                     "docs_enabled": sum(1 for d in self.docs if d.get("enabled", True)),
                     "chunks": len(self.chunks), "skills": len(self.skills),
+                    "vectors": (sum(1 for c in self.chunks if self.embedder.get(c["key"]) is not None)
+                                if self.embedder else 0),
+                    "embed_model": self.embedder.model if self.embedder else "",
                     "has_instructions": bool(self.settings.get("instructions")),
                     "has_company_info": bool(self.settings.get("company_info"))}

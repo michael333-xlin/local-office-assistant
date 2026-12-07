@@ -1,6 +1,10 @@
 {
   "ollama_url": "http://127.0.0.1:11434",
-  "model": "qwen3:4b-instruct",
+  "model": "qwen3:14b",
+  "think": false,
+  "embed_model": "bge-m3",
+  "vec_min_score": 0.5,
+  "vec_weight": 0.6,
   "listen_host": "0.0.0.0",
   "listen_port": 8080,
   "admin_password": "change-me",

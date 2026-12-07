@@ -28,11 +28,11 @@ Employees often paste internal emails and documents into public AI websites, whe
 
 | Module · 模块 | Description · 说明 | Status · 状态 |
 |---|---|---|
-| **AI Assistant**<br>AI 办公助手 | Answers questions on leave, working hours, expenses, products, etc. from company documents. Sources and original files are shown only for documents the admin allows. Employees rate answers with thumbs up / down.<br>依据员工手册、规章制度和产品手册回答问题。管理员可按文档决定是否显示来源和原文件。员工可对回答点赞或点踩。 | Available · 已完成 |
+| **AI Assistant**<br>AI 办公助手 | Answers questions on leave, working hours, expenses, products, etc. from company documents. Sources and original files are shown only for documents the admin allows. Employees rate answers with thumbs up / down. Code blocks with copy, response time and token counts, file upload (PDF / Word / Excel / TXT, text only, not stored), and saved conversations in the browser with auto titles, pin, rename, export and delete.<br>依据员工手册、规章制度和产品手册回答问题。管理员可按文档决定是否显示来源和原文件。员工可对回答点赞或点踩。支持代码框和一键复制、显示用时与 token 数、上传文件提问（只提取文字，不保存文件），对话保存在本机浏览器，可自动生成标题、置顶、改名、导出、删除。 | Available · 已完成 |
 | **Email Assistant**<br>邮件助手 | Two tabs: auto-translate (with an optional key-points summary), and email generation: write a new email from a prompt or reply to a customer email, with optional sender and customer details.<br>两个标签：自动翻译（可只看要点），邮件生成（按提示写新邮件或回复客户来信，可选填发件人和客户信息）。 | Available · 已完成 |
 | **Spec Extractor**<br>规格书要点 | Upload a customer specification (PDF / Word, Chinese or English) and get a table of requirements, exportable to Excel.<br>上传客户规格书（PDF / Word，中英文均可），生成可导出 Excel 的要求清单。 | Available · 已完成 |
 | **Knowledge Base**<br>资料库 | Admin console for documents, company info, glossary, email rules, skills, answer feedback and unanswered questions.<br>管理参考文档、公司信息、术语表、邮件要求、Skill，查看回答反馈和未答问题。 | Available · 已完成 |
-| **Better Retrieval**<br>检索增强 | Document categories, optional local embeddings, cross-language search.<br>资料分类、可选本地向量检索、跨语言搜索。 | v0.5 |
+| **Better Retrieval**<br>检索增强 | Hybrid search: keyword (BM25) plus local embeddings (`bge-m3` via Ollama), pure Python, falls back to keywords when the embedding model is unavailable. Next: article-level chunking, document categories, evaluation set.<br>混合检索：关键词（BM25）加本地向量（Ollama 的 `bge-m3`），纯 Python 实现，嵌入模型不可用时自动退回关键词检索。下一步：按条款切片、资料分类、评测题库。 | In progress · 进行中 |
 | **Company News**<br>公司动态 | Dated announcements and approved FAQ answers.<br>带有效期的公司通知和标准问答。 | v0.6 |
 | **Accounts**<br>账号权限 | Optional login (local / LDAP) and department permissions.<br>可选登录（本地 / LDAP）和部门权限。 | Later · 远期 |
 
@@ -64,10 +64,11 @@ Instead of fine-tuning, each request is enriched with relevant passages from com
 Requirements · 环境要求: Python 3.8+, Ollama. PDF support is bundled in `vendor/` · PDF 读取组件已随仓库附带（`vendor/`）。
 
 ```bash
-ollama pull qwen3:4b-instruct
+ollama pull qwen3:14b     # 16 GB+ RAM; smaller machines: qwen3:4b-instruct · 内存较小可用 qwen3:4b-instruct
+ollama pull bge-m3        # optional, for vector search · 可选，向量检索用
 git clone https://github.com/<your-account>/local-office-assistant.git
 cd local-office-assistant
-# edit config.json: set admin_password · 修改 config.json 中的管理密码
+# create config.local.json with your admin_password (see Configuration) · 新建 config.local.json 写入管理密码（见“配置”）
 python3 server.py        # Windows: start.bat
 ```
 
@@ -82,12 +83,23 @@ Main settings in `config.json` (can be overridden by environment variables) · �
 | Key · 配置项 | Default · 默认 | Description · 说明 |
 |---|---|---|
 | `ollama_url` | `http://127.0.0.1:11434` | Ollama address · Ollama 地址 |
-| `model` | `qwen3:4b-instruct` | Model name · 模型名称 |
+| `model` | `qwen3:14b` | Model name · 模型名称 |
+| `think` | `false` | Thinking output of hybrid models such as Qwen3; `null` to omit · 混合推理模型的思考输出，`null` 为不传该参数 |
+| `title_model` | (empty) | Model for chat titles; empty uses `model` · 生成对话标题的模型，留空则用 `model` |
+| `embed_model` | `bge-m3` | Embedding model for vector search; empty for keyword-only · 向量检索的嵌入模型，留空则只用关键词检索 |
 | `listen_port` | `8080` | Web port · 网页端口 |
 | `admin_password` | `change-me` | Must be changed to enable admin · 修改后才能使用管理后台 |
 | `record_questions` | `true` | Save question text for feedback and unanswered questions · 保存反馈和未答问题的提问原文 |
 
 See `config.json` for retrieval and context settings · 检索与上下文等其他配置见 `config.json`。
+
+Private settings such as `admin_password` can go in `config.local.json` (git-ignored), which overrides `config.json`:
+
+管理密码等私有配置可写在 `config.local.json`（已在 .gitignore 中，不会提交），其中的项会覆盖 `config.json`：
+
+```json
+{ "admin_password": "your-password" }
+```
 
 ## Roadmap · 路线图
 
@@ -95,15 +107,22 @@ See `config.json` for retrieval and context settings · 检索与上下文等其
 - [x] v0.2 Knowledge base · 资料库
 - [x] v0.3 Toolbox home + AI assistant · 工具箱首页 + AI 助手
 - [x] v0.4 Feedback, skills, spec extractor, email assistant · 回答反馈、Skill、规格书要点、邮件助手
-- [ ] v0.5 Better retrieval · 检索增强
+- [ ] v0.5 Better retrieval · 检索增强（in progress · 进行中）
+  - [x] qwen3:14b as default model, thinking disabled · 默认模型改为 qwen3:14b，关闭思考输出
+  - [x] Hybrid keyword + vector search with `bge-m3` · 关键词 + 向量混合检索
+  - [x] Chat: code blocks, file upload, saved conversations, auto titles, usage stats · AI 助手：代码框、文件上传、对话记录、自动标题、用量统计
+  - [x] Private settings in git-ignored `config.local.json` · 私有配置放在不提交的 `config.local.json`
+  - [ ] Article-level chunking · 按条款切片
+  - [ ] Retrieval evaluation set (keyword vs hybrid) · 检索评测题库（关键词与混合检索对比）
+  - [ ] Optional deep-thinking toggle · 可选的深度思考开关
 - [ ] v0.6 Company news & FAQ · 公司动态与标准问答
 - [ ] v0.7 Docker, accounts & permissions · Docker、账号与权限
 
 ## Security · 安全
 
-Deploy on the intranet only. The server log never contains chat or email content, and files sent to the spec extractor are not stored. To help admins improve the knowledge base, rated answers and unanswered questions are saved with the question text in `data/`; set `record_questions` to `false` to turn this off, or clear the records in the admin console. Uploaded documents, including original files, are stored in `data/`; restrict access and back it up. Employees can open original files only for documents whose sources are shown. AI answers may be wrong; verify important details.
+Deploy on the intranet only. The server log never contains chat or email content, and files sent to the spec extractor are not stored. To help admins improve the knowledge base, rated answers and unanswered questions are saved with the question text in `data/`; set `record_questions` to `false` to turn this off, or clear the records in the admin console. Uploaded documents, including original files, are stored in `data/`; restrict access and back it up. Employees can open original files only for documents whose sources are shown. Files uploaded in the AI assistant are read for text only and not stored; chat history is kept only in each employee's browser. AI answers may be wrong; verify important details.
 
-仅在内网部署。运行日志不记录对话和邮件内容，规格书要点上传的文件不会保存。为便于管理员补充资料，员工评价过的回答和未答出的问题会连同提问原文保存在 `data/`，可将 `record_questions` 设为 `false` 关闭，也可在后台随时清空。上传的资料（含原文件）保存在 `data/` 目录，请控制权限并定期备份。只有设置为显示来源的文档，员工才能打开原文件。AI 回答可能有误，重要信息请人工核对。
+仅在内网部署。运行日志不记录对话和邮件内容，规格书要点上传的文件不会保存。为便于管理员补充资料，员工评价过的回答和未答出的问题会连同提问原文保存在 `data/`，可将 `record_questions` 设为 `false` 关闭，也可在后台随时清空。上传的资料（含原文件）保存在 `data/` 目录，请控制权限并定期备份。只有设置为显示来源的文档，员工才能打开原文件。AI 助手中上传的文件只提取文字，不会保存；对话记录只保存在员工自己的浏览器中。AI 回答可能有误，重要信息请人工核对。
 
 ## License · 许可证
 
