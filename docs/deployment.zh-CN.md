@@ -46,7 +46,8 @@
 ## 文件
 ```
 local-office-assistant/
-├─ server.py         后端主程序
+├─ server.py         启动入口（只负责组装和启动）
+├─ app/              后端代码：配置、提示词、Ollama 调用、路由和各功能接口（app/routes/）
 ├─ kb.py             资料库（术语匹配、文档检索、Skill）
 ├─ records.py        回答反馈和未答问题
 ├─ extract.py        从 Word/Excel/PDF/文本中提取文字
